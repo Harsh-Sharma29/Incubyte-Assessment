@@ -8,9 +8,11 @@ import {
   searchEventsController,
   updateEventController,
 } from '../controllers/event.controller';
+import { bookTicketsController } from '../controllers/booking.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorizeRole } from '../middleware/authorizeRole';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate';
+import { bookTicketsSchema } from '../validators/booking.validator';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -58,6 +60,14 @@ export function createEventRouter(): Router {
     validateParams(eventIdParamSchema),
     validateBody(addSeatsSchema),
     addSeatsController,
+  );
+
+  router.post(
+    '/:id/book',
+    authenticate,
+    validateParams(eventIdParamSchema),
+    validateBody(bookTicketsSchema),
+    bookTicketsController,
   );
 
   return router;
