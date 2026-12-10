@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { loginUser, registerUser } from '../services/auth.service';
+import { UnauthorizedError } from '../utils/errors';
 import type { LoginInput, RegisterInput } from '../validators/auth.validator';
 
 export async function registerController(
@@ -38,4 +39,19 @@ export async function loginController(
   } catch (error) {
     next(error);
   }
+}
+
+export function getProfileController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  if (!req.user) {
+    next(new UnauthorizedError('Authentication required'));
+    return;
+  }
+
+  res.status(200).json({
+    user: req.user,
+  });
 }

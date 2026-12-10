@@ -20,7 +20,7 @@ export interface AuthResult {
 export type RegisterResult = AuthResult;
 export type LoginResult = AuthResult;
 
-const safeUserSelect = {
+export const safeUserSelect = {
   id: true,
   name: true,
   email: true,
