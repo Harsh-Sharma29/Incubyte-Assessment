@@ -1,0 +1,23 @@
+{
+  "name": "event-ticket-booking-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Event Ticket Booking System built with strict TDD (Node.js, Express, PostgreSQL, Prisma, React, Vite, Tailwind CSS)",
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:build": "npm --prefix backend run build",
+    "backend:typecheck": "npm --prefix backend run typecheck",
+    "backend:test": "npm --prefix backend test",
+    "backend:migrate:dev": "npm --prefix backend run db:migrate:deploy",
+    "backend:migrate:test": "npm --prefix backend run db:migrate:test",
+    "backend:seed": "npm --prefix backend run db:seed",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:typecheck": "npm --prefix frontend run typecheck",
+    "frontend:test": "npm --prefix frontend test",
+    "test": "npm run backend:test && npm run frontend:test"
+  }
+}
