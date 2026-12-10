@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  createdEvents Event[]   @relation("EventCreator")
+  bookings      Booking[]
+
+  @@map("users")
+}
+
+model Event {
+  id               String    @id @default(uuid()) @db.Uuid
+  eventCode        String    @unique @map("event_code")
+  name             String
+  venue            String
+  category         String
+  startsAt         DateTime  @map("starts_at")
+  ticketPriceCents Int       @map("ticket_price_cents")
+  totalSeats       Int       @map("total_seats")
+  availableSeats   Int       @map("available_seats")
+  createdById      String    @db.Uuid @map("created_by_id")
+  createdBy        User      @relation("EventCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+  bookings         Booking[]
+
+  @@index([deletedAt, startsAt])
+  @@index([category])
+  @@index([venue])
+  @@map("events")
+}
+
+model Booking {
+  id               String        @id @default(uuid()) @db.Uuid
+  userId           String        @db.Uuid @map("user_id")
+  user             User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventId          String        @db.Uuid @map("event_id")
+  event            Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  tickets          Int
+  ticketPriceCents Int           @map("ticket_price_cents")
+  totalPriceCents  Int           @map("total_price_cents")
+  bookedAt         DateTime      @default(now()) @map("booked_at")
+  status           BookingStatus @default(CONFIRMED)
+  cancelledAt      DateTime?     @map("cancelled_at")
+
+  @@index([userId, bookedAt])
+  @@index([eventId, status])
+  @@map("bookings")
+}
