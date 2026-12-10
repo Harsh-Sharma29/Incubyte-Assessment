@@ -2,11 +2,16 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   createEvent,
   listUpcomingEvents,
+  searchEvents,
   softDeleteEvent,
   updateEvent,
 } from '../services/event.service';
 import { UnauthorizedError } from '../utils/errors';
-import type { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import type {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 export async function createEventController(
   req: Request,
@@ -36,6 +41,19 @@ export async function listEventsController(
 ): Promise<void> {
   try {
     const events = await listUpcomingEvents();
+    res.status(200).json({ events });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function searchEventsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const events = await searchEvents(req.query as unknown as SearchEventsQuery);
     res.status(200).json({ events });
   } catch (error) {
     next(error);

@@ -1,7 +1,11 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../database/prisma';
 import { ConflictError, NotFoundError } from '../utils/errors';
-import type { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import type {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 export const safeEventSelect = {
   id: true,
@@ -69,13 +73,46 @@ export async function createEvent(
   }
 }
 
+const EVENT_LIST_ORDER_BY: Prisma.EventOrderByWithRelationInput[] = [
+  { startsAt: 'asc' },
+  { id: 'asc' },
+];
+
 export async function listUpcomingEvents(): Promise<EventDto[]> {
+  return searchEvents({});
+}
+
+export async function searchEvents(filters: SearchEventsQuery): Promise<EventDto[]> {
+  const andConditions: Prisma.EventWhereInput[] = [
+    { deletedAt: null },
+    { startsAt: { gt: new Date() } },
+  ];
+
+  if (filters.name) {
+    andConditions.push({ name: { contains: filters.name, mode: 'insensitive' } });
+  }
+  if (filters.venue) {
+    andConditions.push({ venue: { contains: filters.venue, mode: 'insensitive' } });
+  }
+  if (filters.category) {
+    andConditions.push({ category: { equals: filters.category, mode: 'insensitive' } });
+  }
+  if (filters.startDate) {
+    andConditions.push({ startsAt: { gte: filters.startDate } });
+  }
+  if (filters.endDate) {
+    andConditions.push({ startsAt: { lte: filters.endDate } });
+  }
+  if (filters.minPriceCents !== undefined) {
+    andConditions.push({ ticketPriceCents: { gte: filters.minPriceCents } });
+  }
+  if (filters.maxPriceCents !== undefined) {
+    andConditions.push({ ticketPriceCents: { lte: filters.maxPriceCents } });
+  }
+
   return prisma.event.findMany({
-    where: {
-      deletedAt: null,
-      startsAt: { gt: new Date() },
-    },
-    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+    where: { AND: andConditions },
+    orderBy: EVENT_LIST_ORDER_BY,
     select: safeEventSelect,
   });
 }

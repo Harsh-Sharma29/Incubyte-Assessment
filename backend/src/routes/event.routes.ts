@@ -4,14 +4,16 @@ import {
   createEventController,
   deleteEventController,
   listEventsController,
+  searchEventsController,
   updateEventController,
 } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorizeRole } from '../middleware/authorizeRole';
-import { validateBody, validateParams } from '../middleware/validate';
+import { validateBody, validateParams, validateQuery } from '../middleware/validate';
 import {
   createEventSchema,
   eventIdParamSchema,
+  searchEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event.validator';
 
@@ -19,6 +21,12 @@ export function createEventRouter(): Router {
   const router = Router();
 
   router.get('/', authenticate, listEventsController);
+  router.get(
+    '/search',
+    authenticate,
+    validateQuery(searchEventsQuerySchema),
+    searchEventsController,
+  );
   router.post(
     '/',
     authenticate,
