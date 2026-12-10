@@ -79,13 +79,37 @@ Incubyte technical assessment — full-stack Event Ticket Booking System built u
   npm run frontend:test
   ```
 
+## API Endpoints Implemented
+
+### Health & Authentication
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Verifies Express + PostgreSQL connectivity (`200` / `503`) |
+| `POST` | `/api/auth/register` | Public | Registers a `USER` (bcrypt cost 12, password 8 chars min & 72 UTF-8 bytes max) and returns JWT |
+| `POST` | `/api/auth/login` | Public | Authenticates user credentials and returns user DTO + `HS256` JWT |
+| `GET` | `/api/auth/me` | Authenticated | Returns live database-backed user profile |
+
+### Event Management
+
+All `/api/events` routes require a valid `Authorization: Bearer <token>` header; write/admin endpoints also enforce the user's current database role (`ADMIN`).
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/events` | Authenticated | Lists active (`deletedAt IS NULL`), upcoming (`startsAt > now`) events ordered by `startsAt ASC, id ASC` |
+| `GET` | `/api/events/search` | Authenticated | Filters upcoming active events using combined `AND` query params (`name`, `venue`, `category`, `startDate`, `endDate`, `minPriceCents`, `maxPriceCents`) |
+| `POST` | `/api/events` | `ADMIN` | Creates an event (`eventCode` normalized trim + uppercase, `availableSeats = totalSeats`, `createdById` from auth context) |
+| `PUT` | `/api/events/:id` | `ADMIN` | Updates editable details (`eventCode`, `name`, `venue`, `category`, `startsAt`, `ticketPriceCents`) without altering seats or historical booking snapshots |
+| `DELETE` | `/api/events/:id` | `ADMIN` | Soft-deletes an event via `deletedAt`, preserving historical bookings and keeping `eventCode` reserved globally |
+| `POST` | `/api/events/:id/add-seats` | `ADMIN` | Atomically increments `totalSeats` and `availableSeats` by `seats` inside a `FOR UPDATE` PostgreSQL transaction |
+
 ## Implementation Milestones
 
 - [x] **Milestone 0:** Repository, Docker PostgreSQL dev/test setup, Prisma schema & initial migration, Express & Vite scaffolding, Vitest/Supertest setup
-- [ ] **Milestone 1:** Config validation, error handling, and health endpoint
-- [ ] **Milestone 2:** Authentication (`POST /api/auth/register`, `POST /api/auth/login`)
-- [ ] **Milestone 3:** Protected events CRUD & search (`GET /api/events`, `GET /api/events/search`, `POST/PUT/DELETE /api/events`)
-- [ ] **Milestone 4:** Transactional booking & concurrency control (`POST /api/events/:id/book`, `POST /api/events/:id/add-seats`)
+- [x] **Milestone 1:** Config validation, error handling, and health endpoint
+- [x] **Milestone 2:** Authentication & DB-backed RBAC (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`)
+- [x] **Milestone 3:** Protected events CRUD, search/filtering, soft deletion & atomic seat management (`GET /api/events`, `GET /api/events/search`, `POST/PUT/DELETE /api/events`, `POST /api/events/:id/add-seats`)
+- [ ] **Milestone 4:** Transactional booking & concurrency control (`POST /api/events/:id/book`)
 - [ ] **Milestone 5:** Booking history & owner-only cancellation (`GET /api/bookings/me`, `POST /api/bookings/:id/cancel`)
 - [ ] **Milestone 6:** Frontend UI with React Testing Library coverage
 - [ ] **Milestone 7:** Final end-to-end verification, documentation, and prompt export polish
@@ -94,4 +118,7 @@ Incubyte technical assessment — full-stack Event Ticket Booking System built u
 
 I am using an AI coding assistant as a pair programmer while enforcing strict engineering guardrails:
 - **Milestone 0:** Used AI to inspect the empty workspace, check local runtime/Docker connectivity, and scaffold the repository layout, `docker-compose.yml`, Prisma schema with PostgreSQL `CHECK` constraints, TypeScript/Vitest/Supertest configuration, and React/Vite/Tailwind setup. All generated files, database schema rules, and verification results were reviewed directly before committing, and no database connectivity or test passes were claimed without running the actual commands.
+- **Milestone 1:** Used AI in strict Red → Green → Refactor cycles to build Zod environment validation, custom `AppError` subclasses, centralized Express error handling (`ZodError`, Prisma `P2002`/`P2025`, sanitized 500s), and `/api/health` with bounded timeout; diagnosed and fixed Windows loopback IPv6 latency (`localhost` vs `127.0.0.1`) during integration testing.
+- **Milestone 2:** Used AI across three separate TDD cycles (`test(...)` followed by `feat(...)`) for user registration (bcrypt 12, 72-byte UTF-8 check, `P2002` concurrency, strict schema blocking role injection), login & `HS256` JWT verification, and DB-backed `authenticate` + `authorizeRole` middleware with `GET /api/auth/me`.
+- **Milestone 3:** Used AI across three separate TDD cycles (`test(...)` followed by `feat(...)`) for Event CRUD (`POST/GET/PUT/DELETE /api/events`), multi-filter parameterized search (`GET /api/events/search`), and concurrency-safe atomic `POST /api/events/:id/add-seats` using PostgreSQL `SELECT ... FOR UPDATE` transactions.
 - **Unedited Conversation Exports:** Full conversation exports are archived in [`prompts/`](./prompts/).
