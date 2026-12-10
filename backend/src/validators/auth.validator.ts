@@ -5,6 +5,13 @@ import {
   MIN_PASSWORD_LENGTH,
 } from '../utils/password';
 
+const emailSchema = z
+  .string({ required_error: 'Email is required' })
+  .trim()
+  .toLowerCase()
+  .min(1, 'Email is required')
+  .email('Invalid email address');
+
 export const registerSchema = z
   .object({
     name: z
@@ -12,12 +19,7 @@ export const registerSchema = z
       .trim()
       .min(1, 'Name is required')
       .max(120, 'Name must be at most 120 characters'),
-    email: z
-      .string({ required_error: 'Email is required' })
-      .trim()
-      .toLowerCase()
-      .min(1, 'Email is required')
-      .email('Invalid email address'),
+    email: emailSchema,
     password: z
       .string({ required_error: 'Password is required' })
       .min(
@@ -33,4 +35,14 @@ export const registerSchema = z
   })
   .strict();
 
+export const loginSchema = z
+  .object({
+    email: emailSchema,
+    password: z
+      .string({ required_error: 'Password is required' })
+      .min(1, 'Password is required'),
+  })
+  .strict();
+
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
