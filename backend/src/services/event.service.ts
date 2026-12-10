@@ -179,3 +179,28 @@ export async function softDeleteEvent(eventId: string): Promise<void> {
     });
   });
 }
+
+export async function addSeatsToEvent(eventId: string, seats: number): Promise<EventDto> {
+  return prisma.$transaction(async (tx) => {
+    const lockedEvents = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id
+      FROM "events"
+      WHERE id = ${eventId}::uuid
+        AND "deleted_at" IS NULL
+      FOR UPDATE
+    `;
+
+    if (lockedEvents.length === 0) {
+      throw new NotFoundError(EVENT_NOT_FOUND_MESSAGE);
+    }
+
+    return tx.event.update({
+      where: { id: eventId },
+      data: {
+        totalSeats: { increment: seats },
+        availableSeats: { increment: seats },
+      },
+      select: safeEventSelect,
+    });
+  });
+}

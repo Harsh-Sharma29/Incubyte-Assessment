@@ -1,6 +1,7 @@
 import { UserRole } from '@prisma/client';
 import { Router } from 'express';
 import {
+  addSeatsController,
   createEventController,
   deleteEventController,
   listEventsController,
@@ -11,6 +12,7 @@ import { authenticate } from '../middleware/authenticate';
 import { authorizeRole } from '../middleware/authorizeRole';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate';
 import {
+  addSeatsSchema,
   createEventSchema,
   eventIdParamSchema,
   searchEventsQuerySchema,
@@ -48,6 +50,14 @@ export function createEventRouter(): Router {
     authorizeRole(UserRole.ADMIN),
     validateParams(eventIdParamSchema),
     deleteEventController,
+  );
+  router.post(
+    '/:id/add-seats',
+    authenticate,
+    authorizeRole(UserRole.ADMIN),
+    validateParams(eventIdParamSchema),
+    validateBody(addSeatsSchema),
+    addSeatsController,
   );
 
   return router;

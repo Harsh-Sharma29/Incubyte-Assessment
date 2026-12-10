@@ -85,21 +85,18 @@ function optionalTextFilterSchema() {
 
 const startsAtSchema = isoDateTimeSchema.transform((value) => new Date(value));
 
-const ticketPriceCentsSchema = z
-  .number({
-    required_error: 'ticketPriceCents is required',
-    invalid_type_error: 'ticketPriceCents must be an integer',
-  })
-  .int('ticketPriceCents must be an integer')
-  .min(0, 'ticketPriceCents must be >= 0');
+function integerMinSchema(fieldName: string, minValue: number) {
+  return z
+    .number({
+      required_error: `${fieldName} is required`,
+      invalid_type_error: `${fieldName} must be an integer`,
+    })
+    .int(`${fieldName} must be an integer`)
+    .min(minValue, `${fieldName} must be >= ${minValue}`);
+}
 
-const totalSeatsSchema = z
-  .number({
-    required_error: 'totalSeats is required',
-    invalid_type_error: 'totalSeats must be an integer',
-  })
-  .int('totalSeats must be an integer')
-  .min(1, 'totalSeats must be >= 1');
+const ticketPriceCentsSchema = integerMinSchema('ticketPriceCents', 0);
+const totalSeatsSchema = integerMinSchema('totalSeats', 1);
 
 const editableEventFields = {
   eventCode: eventCodeSchema,
@@ -158,6 +155,13 @@ export const searchEventsQuerySchema = z
     }
   });
 
+export const addSeatsSchema = z
+  .object({
+    seats: integerMinSchema('seats', 1),
+  })
+  .strict();
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

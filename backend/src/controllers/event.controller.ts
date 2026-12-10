@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
+  addSeatsToEvent,
   createEvent,
   listUpcomingEvents,
   searchEvents,
@@ -8,6 +9,7 @@ import {
 } from '../services/event.service';
 import { UnauthorizedError } from '../utils/errors';
 import type {
+  AddSeatsInput,
   CreateEventInput,
   SearchEventsQuery,
   UpdateEventInput,
@@ -85,6 +87,23 @@ export async function deleteEventController(
     await softDeleteEvent(req.params.id);
     res.status(200).json({
       message: 'Event deleted successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function addSeatsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { seats } = req.body as AddSeatsInput;
+    const event = await addSeatsToEvent(req.params.id, seats);
+    res.status(200).json({
+      message: 'Seats added successfully',
+      event,
     });
   } catch (error) {
     next(error);
