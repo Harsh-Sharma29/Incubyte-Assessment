@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useState } from 'react';
+import { getReadableApiError } from '../api/client';
+import { listEventsApi, searchEventsApi } from '../api/events.api';
+import { EventCard } from '../components/events/EventCard';
+import { EventFilters } from '../components/events/EventFilters';
+import { AppLayout } from '../components/layout/AppLayout';
+import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorMessage } from '../components/ui/ErrorMessage';
+import { SkeletonCardGrid } from '../components/ui/Loader';
+import type { EventItem, EventSearchFilters } from '../types/event';
+
+function hasAnyFilter(filters: EventSearchFilters): boolean {
+  return Boolean(
+    filters.name ||
+      filters.venue ||
+      filters.category ||
+      filters.startDate ||
+      filters.endDate ||
+      filters.minPriceCents !== undefined ||
+      filters.maxPriceCents !== undefined,
+  );
+}
+
+export function EventsPage() {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [activeFilters, setActiveFilters] = useState<EventSearchFilters>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadEvents = useCallback(async (filters: EventSearchFilters = {}) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = hasAnyFilter(filters)
+        ? await searchEventsApi(filters)
+        : await listEventsApi();
+      setEvents(response.events);
+    } catch (err) {
+      setError(getReadableApiError(err, 'Unable to load events right now.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadEvents({});
+  }, [loadEvents]);
+
+  const handleSearch = (filters: EventSearchFilters) => {
+    setActiveFilters(filters);
+    void loadEvents(filters);
+  };
+
+  const handleClearFilters = () => {
+    setActiveFilters({});
+    void loadEvents({});
+  };
+
+  const filteredMode = hasAnyFilter(activeFilters);
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Upcoming Events
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Discover live events and reserve seats with instant confirmation.
+            </p>
+          </div>
+          {!loading && !error && (
+            <p className="text-sm font-medium text-slate-600">
+              Showing {events.length} {events.length === 1 ? 'event' : 'events'}
+            </p>
+          )}
+        </div>
+
+        <EventFilters
+          activeFilters={activeFilters}
+          loading={loading}
+          onSearch={handleSearch}
+          onClear={handleClearFilters}
+        />
+
+        {loading ? (
+          <SkeletonCardGrid />
+        ) : error ? (
+          <ErrorMessage
+            message={error}
+            onRetry={() => {
+              void loadEvents(activeFilters);
+            }}
+          />
+        ) : events.length === 0 ? (
+          <EmptyState
+            title={
+              filteredMode
+                ? 'No matching events found'
+                : 'No upcoming events available'
+            }
+            description={
+              filteredMode
+                ? 'Try widening your search criteria or clearing active filters.'
+                : 'Check back soon for newly scheduled events.'
+            }
+            action={
+              filteredMode ? (
+                <Button variant="secondary" onClick={handleClearFilters}>
+                  Reset Filters
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((eventItem) => (
+              <EventCard key={eventItem.id} event={eventItem} />
+            ))}
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

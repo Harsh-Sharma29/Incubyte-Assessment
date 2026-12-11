@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -18,14 +19,7 @@ export function AppRoutes() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Navigate to="/events" replace />} />
-            <Route
-              path="/events"
-              element={
-                <AppLayout>
-                  <h1 className="text-2xl font-bold text-slate-900">Upcoming Events</h1>
-                </AppLayout>
-              }
-            />
+            <Route path="/events" element={<EventsPage />} />
             <Route
               path="/bookings"
               element={
