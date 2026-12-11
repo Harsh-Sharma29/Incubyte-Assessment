@@ -1,5 +1,12 @@
 import { apiRequest } from './client';
-import type { EventSearchFilters, EventsListResponse } from '../types/event';
+import type {
+  AddSeatsPayload,
+  CreateEventPayload,
+  EventMutationResponse,
+  EventSearchFilters,
+  EventsListResponse,
+  UpdateEventPayload,
+} from '../types/event';
 
 export async function listEventsApi(): Promise<EventsListResponse> {
   return apiRequest<EventsListResponse>('/events', {
@@ -39,5 +46,42 @@ export async function searchEventsApi(
 
   return apiRequest<EventsListResponse>(path, {
     method: 'GET',
+  });
+}
+
+export async function createEventApi(
+  payload: CreateEventPayload,
+): Promise<EventMutationResponse> {
+  return apiRequest<EventMutationResponse>('/events', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateEventApi(
+  eventId: string,
+  payload: UpdateEventPayload,
+): Promise<EventMutationResponse> {
+  return apiRequest<EventMutationResponse>(`/events/${eventId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteEventApi(
+  eventId: string,
+): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>(`/events/${eventId}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function addSeatsApi(
+  eventId: string,
+  payload: AddSeatsPayload,
+): Promise<EventMutationResponse> {
+  return apiRequest<EventMutationResponse>(`/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
 }

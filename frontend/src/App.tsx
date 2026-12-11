@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AppLayout } from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { AdminEventsPage } from './pages/AdminEventsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
@@ -25,14 +25,7 @@ export function AppRoutes() {
           </Route>
 
           <Route element={<AdminRoute />}>
-            <Route
-              path="/admin/events"
-              element={
-                <AppLayout>
-                  <h1 className="text-2xl font-bold text-slate-900">Admin Event Management</h1>
-                </AppLayout>
-              }
-            />
+            <Route path="/admin/events" element={<AdminEventsPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
