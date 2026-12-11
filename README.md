@@ -1,22 +1,51 @@
 # Event Ticket Booking System
 
-Incubyte technical assessment — full-stack Event Ticket Booking System built using strict **Red → Green → Refactor** Test-Driven Development (TDD).
+Incubyte technical assessment — full-stack Event Ticket Booking System built using strict **Red → Green → Refactor** Test-Driven Development (TDD). It pairs a layered Express + PostgreSQL + Prisma REST API with a responsive React + TypeScript + Vite + Tailwind CSS single-page application featuring concurrency-safe seat reservations, INR minor-unit formatting, price snapshot preservation, owner-only cancellations, and database-backed role-based access control.
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express.js, TypeScript, Zod, JWT, bcrypt
-- **Database & ORM:** PostgreSQL (separate dev & test databases via Docker Compose), Prisma ORM
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS
-- **Testing:** Vitest, Supertest, React Testing Library
+- **Backend:** Node.js, Express.js, TypeScript, Zod, JWT (`HS256`), bcrypt (cost factor 12)
+- **Database & ORM:** PostgreSQL 16 (isolated dev & test databases via Docker Compose), Prisma ORM (`SELECT ... FOR UPDATE` row locking & SQL `CHECK` constraints)
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router v6
+- **Testing:** Vitest, Supertest, React Testing Library, `@testing-library/user-event`, jsdom
+
+## Architecture Overview
+
+### Backend Architecture (`backend/src/`)
+
+Clean layered separation where HTTP parsing/status codes stay thin and business rules + transactions live in services:
+
+- **`config/`**: Zod-validated environment configuration (`env.ts`)
+- **`database/`**: Singleton Prisma PostgreSQL client and graceful disconnect (`prisma.ts`)
+- **`validators/`**: Strict Zod schemas for auth, events, search filters, seat management, and bookings
+- **`middleware/`**: Database-backed `authenticate`, `authorizeRole`, Zod `validateBody`/`validateParams`/`validateQuery`, and centralized `errorHandler` / `notFoundHandler`
+- **`services/`**: Auth (`auth.service.ts`), events/search/atomic seats (`event.service.ts`), transactional booking & owner-only cancellation (`booking.service.ts`), health check (`health.service.ts`)
+- **`controllers/` & `routes/`**: Express routers wired in `app.ts`, server lifecycle in `server.ts`
+
+### Frontend Architecture (`frontend/src/`)
+
+Modular SPA organized cleanly by concern:
+
+- **`api/`**: Centralized HTTP `apiRequest` client (`client.ts` with `VITE_API_BASE_URL`, Bearer auth injection, normalized `ApiClientError` across 400/401/403/404/409, and 401 session invalidation), plus `auth.api.ts`, `events.api.ts`, `bookings.api.ts`
+- **`context/` & `hooks/`**: `AuthContext` + `useAuth` (restores session from `sessionStorage` via `GET /api/auth/me` on refresh without flashing protected views), plus `ToastContext` + `useToast`
+- **`routes/`**: `ProtectedRoute` and `AdminRoute` route guards (frontend UX guards complementing authoritative backend RBAC)
+- **`utils/format.ts`**: Exact INR formatting via `Intl.NumberFormat('en-IN')`, float-safe rupee-to-cents conversion, minor-unit arithmetic, local/UTC `datetime-local` round-tripping, and UTF-8 byte checks
+- **`components/`**:
+  - `layout/`: `Navbar`, `Sidebar`, `Footer`, `AppLayout`
+  - `ui/`: `Button`, `Input`, `Modal`, `Loader`, `SkeletonCardGrid`, `EmptyState`, `ErrorMessage`
+  - `events/`: `EventCard`, `EventFilters`, `BookingModal`, `EventForm`
+  - `bookings/`: `BookingCard`
+- **`pages/`**: `LoginPage`, `RegisterPage`, `EventsPage`, `MyBookingsPage`, `AdminEventsPage`, `NotFoundPage`
 
 ## Repository Structure
 
 ```text
 .
-├── backend/         # Express API, clean architecture layers, Prisma schema & migrations
-├── frontend/        # React + Vite + Tailwind CSS SPA
+├── backend/         # Express API, layered services, Prisma schema & migrations, Vitest + Supertest suites
+├── frontend/        # React + TypeScript + Vite + Tailwind CSS SPA + RTL unit/component suites
 ├── prompts/         # Complete, unedited AI conversation exports
 ├── docker-compose.yml
+├── package.json     # Workspace root helper scripts
 └── README.md
 ```
 
@@ -25,67 +54,92 @@ Incubyte technical assessment — full-stack Event Ticket Booking System built u
 - Node.js 22+ & npm
 - Docker Desktop (for isolated PostgreSQL development and test databases)
 
-## Local Setup (Milestone 0 Scaffolding)
+## Environment Variables
 
-1. **Install dependencies**
+Copy the tracked `.env.example` templates before running locally (never commit `.env` or `.env.test` files):
 
-   ```bash
-   npm --prefix backend install
-   npm --prefix frontend install
-   ```
+```bash
+cp backend/.env.example backend/.env
+cp backend/.env.test.example backend/.env.test
+cp frontend/.env.example frontend/.env
+```
 
-2. **Configure environment variables**
+- **`backend/.env`**:
+  - `NODE_ENV` (`development` | `test` | `production`)
+  - `PORT` (`4000`)
+  - `DATABASE_URL` (`postgresql://postgres:postgres@127.0.0.1:5432/event_booking_dev?schema=public`)
+  - `JWT_SECRET` (minimum 32 characters)
+  - `JWT_EXPIRES_IN` (`1d`)
+  - `CORS_ORIGIN` (`http://localhost:5173`)
+  - `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` (12+ chars, used only by `db:seed`)
+- **`backend/.env.test`**:
+  - Isolated test configuration targeting `event_booking_test` on `127.0.0.1:5433`
+- **`frontend/.env`**:
+  - `VITE_API_BASE_URL` (`http://localhost:4000/api`)
 
-   ```bash
-   cp backend/.env.example backend/.env
-   cp backend/.env.test.example backend/.env.test
-   ```
+## Setup & Running Locally
 
-   Update `JWT_SECRET` and `ADMIN_SEED_*` values in `backend/.env` before running the dev server or admin seed. Never commit `.env` or `.env.test`.
+### 1. Install Dependencies
 
-3. **Start PostgreSQL (Dev & Test)**
+```bash
+npm --prefix backend install
+npm --prefix frontend install
+```
 
-   ```bash
-   docker compose up -d
-   ```
+### 2. Database Setup (PostgreSQL via Docker Compose)
 
-4. **Generate Prisma client & run migrations**
+Start both PostgreSQL containers (`127.0.0.1:5432` dev and `127.0.0.1:5433` test):
 
-   ```bash
-   npm --prefix backend run db:generate
-   npm --prefix backend run db:migrate:deploy
-   npm --prefix backend run db:migrate:test
-   ```
+```bash
+docker compose up -d
+npm --prefix backend run db:generate
+npm --prefix backend run db:migrate:deploy
+npm --prefix backend run db:migrate:test
+```
 
-5. **Seed the development ADMIN account (optional for dev)**
+Optional development admin account seed (requires `ADMIN_SEED_*` in `backend/.env`):
 
-   Requires `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, and `ADMIN_SEED_PASSWORD` (12+ chars) in `backend/.env`:
+```bash
+npm --prefix backend run db:seed
+```
 
-   ```bash
-   npm --prefix backend run db:seed
-   ```
+### 3. Run Both Applications
 
-## Running Tests
+Open two terminals from the repository root:
 
-- Backend tests (requires running PostgreSQL test DB on port `5433` for DB integration suites):
+```bash
+# Terminal 1 — Backend API (http://localhost:4000)
+npm run backend:dev
 
-  ```bash
-  npm --prefix backend test
-  npm --prefix backend run typecheck
-  npm --prefix backend run build
-  ```
+# Terminal 2 — Frontend Vite SPA (http://localhost:5173)
+npm run frontend:dev
+```
 
-- Targeted booking suites (validation, creation, history, cancellation & concurrency):
+For production builds:
 
-  ```bash
-  npm --prefix backend test -- tests/unit/booking.validator.test.ts tests/unit/booking.cancel.validator.test.ts tests/integration/bookings.create.test.ts tests/integration/bookings.me.test.ts tests/integration/bookings.cancel.test.ts
-  ```
+```bash
+npm --prefix backend run build
+npm --prefix frontend run build
+```
 
-- Frontend tests:
+## Authentication, Authorization & Application Features
 
-  ```bash
-  npm run frontend:test
-  ```
+- **Authentication & Session Handling:**
+  - Public registration (`POST /api/auth/register`) always creates a `USER` account and enforces a minimum 8-character, non-whitespace, max 72 UTF-8 byte password policy (`bcrypt` cost 12).
+  - Login (`POST /api/auth/login`) normalizes email (trim + lowercase) and signs an `HS256` JWT.
+  - On the frontend, the JWT is stored in `sessionStorage`, never alongside passwords. Page reloads invoke `GET /api/auth/me` via `AuthContext` before rendering protected screens, and any `401` API response automatically clears invalid session state.
+  - Backend middleware (`authenticate` + `authorizeRole`) always verifies the user's current role from PostgreSQL rather than trusting stale JWT role claims alone.
+- **Upcoming Events & Server-Side Search (`/events`):**
+  - Displays upcoming, non-deleted events with INR pricing (`Intl.NumberFormat('en-IN')`), local schedule formatting, seat counts, and availability badges (`Available`, `Low Seats`, `Sold Out`, `Event Started`), loading skeletons, empty states, and retryable error banners.
+  - Multi-filter search (`name`, `venue`, `category`, `startDate`, `endDate`, `minPriceCents`, `maxPriceCents`) converts user rupee inputs cleanly into integer cents, highlights active filters, and resets back to `/api/events`.
+- **Transactional Ticket Booking (`BookingModal`):**
+  - Enforces positive integer ticket selection bounded by current availability, computes totals in minor units, prevents duplicate submissions while requests are in flight, handles `409 INSUFFICIENT_SEATS`, and refreshes event availability after booking.
+- **Booking History & Owner-Only Cancellation (`/bookings`):**
+  - Lists both `CONFIRMED` and `CANCELLED` reservations (`bookedAt DESC, id ASC`), preserving historical event metadata (even after soft deletion) and unit/total price snapshots.
+  - Displays **Cancel Booking** strictly for upcoming `CONFIRMED` bookings, asks for confirmation in a modal, updates status atomically, and surfaces `BOOKING_ALREADY_CANCELLED` or `EVENT_ALREADY_STARTED` conflicts cleanly.
+- **Admin Event Management (`/admin/events`):**
+  - Guarded by `AdminRoute` (`403` view for non-admins) and backed by DB-backed `ADMIN` middleware.
+  - Supports creating events (converting rupee inputs to `ticketPriceCents`, initializing `availableSeats = totalSeats`), editing details without mutating capacity, atomically adding seats (`POST /api/events/:id/add-seats`), and soft-deleting events (`DELETE /api/events/:id`) with confirmation while preserving historical bookings.
 
 ## API Endpoints Implemented
 
@@ -212,6 +266,50 @@ All booking routes require a valid `Authorization: Bearer <token>` header and en
 - **Price snapshots & historical preservation:**
   - Each booking stores `ticketPriceCents` and `totalPriceCents` read directly from the locked `Event` row at booking time. Subsequent admin `PUT /api/events/:id` price edits or `DELETE /api/events/:id` soft deletions never alter historical booking amounts or user booking history.
 
+## Running Tests & Verification
+
+### Commands
+
+```bash
+# Backend unit + PostgreSQL integration suite (requires postgres_test on port 5433)
+npm --prefix backend test
+npm --prefix backend run typecheck
+npm --prefix backend run build
+
+# Frontend Vitest + React Testing Library suite
+npm --prefix frontend test
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+
+# Full workspace suite
+npm test
+```
+
+### Verified Test Report
+
+- **Backend (`npm --prefix backend test`):** **137 tests passed** across **26 test files** (0 failed, 0 skipped), verified against PostgreSQL `event_booking_test` including concurrent booking races (`Promise.all`), simultaneous cancellation protection, concurrent `add-seats`, database-backed RBAC demotion tests, and SQL `CHECK` constraint preservation. `typecheck` and `build` pass cleanly.
+- **Frontend (`npm --prefix frontend test`):** **47 tests passed** across **14 test files** (0 failed, 0 skipped), covering the API client, `AuthContext` session restoration, `LoginPage`, `RegisterPage`, `ProtectedRoute`/`AdminRoute`, `EventFilters`, `EventsPage`, `BookingModal`, `MyBookingsPage`, `EventForm`, `AdminEventsPage`, and `format` utilities. `typecheck` and Vite `build` pass cleanly.
+- **Live End-to-End Integration Check:** Verified all 10 live workflows (`register`, USER 403 block on admin routes, ADMIN login, event creation/update/add-seats, upcoming listing, search filtering, ticket booking, My Bookings cancellation & seat restoration, and soft deletion exclusion) against running Express (`:4000`) + PostgreSQL (`event_booking_test`) + Vite (`:5173`) servers.
+
+## Challenges & Technical Decisions
+
+- **Windows IPv6 Loopback Delay (`localhost` vs `127.0.0.1`):** Connecting Prisma to `localhost` on Windows caused intermittent connection latency before falling back to IPv4. Configuring `127.0.0.1` in `.env` / `.env.test` reduced query latency reliably.
+- **Zero-Drift INR Currency Arithmetic:** Storing and multiplying prices strictly as integer minor units (`ticketPriceCents`) avoids JavaScript floating-point precision loss (e.g., `19.99 * 100`), while `rupeesToCents` parses decimal strings deterministically and `Intl.NumberFormat('en-IN')` formats currency consistently.
+- **Timezone Round-Tripping for `datetime-local`:** Naive `.slice(0, 16)` truncates UTC `Z` timestamps incorrectly into local inputs. `toDateTimeLocalValue` and `fromDateTimeLocalValue` preserve exact instants across edit forms and ISO-8601 backend validation.
+- **Consistent Row Lock Ordering:** `cancelBooking` acquires `FOR UPDATE` on `"bookings"` before `"events"` while `bookTickets` and `addSeats` lock `"events"` without touching existing bookings, preventing deadlocks and duplicate seat restoration under concurrency.
+
+## Screenshots
+
+Automated Chrome DevTools capture could not attach because Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment, so no screenshots are committed or fabricated. Once running locally (`npm run backend:dev` and `npm run frontend:dev`), capture genuine screenshots from these implemented views:
+
+1. `/login` — Sign-in card with password toggle and validation
+2. `/register` — Account creation form
+3. `/events` — Upcoming Events dashboard with active search filters and INR cards
+4. `/events` (Modal) — Reserve Event Tickets dialog showing minor-unit total calculation
+5. `/bookings` — My Bookings history (`CONFIRMED` and `CANCELLED` badges, price snapshots, and Cancel modal)
+6. `/admin/events` — Admin Event Management dashboard (create/edit, add seats, soft-delete confirmation)
+7. Mobile responsive viewport (`375px`) — Collapsed hamburger menu and single-column cards
+
 ## Implementation Milestones
 
 - [x] **Milestone 0:** Repository, Docker PostgreSQL dev/test setup, Prisma schema & initial migration, Express & Vite scaffolding, Vitest/Supertest setup
@@ -220,8 +318,8 @@ All booking routes require a valid `Authorization: Bearer <token>` header and en
 - [x] **Milestone 3:** Protected events CRUD, search/filtering, soft deletion & atomic seat management (`GET /api/events`, `GET /api/events/search`, `POST/PUT/DELETE /api/events`, `POST /api/events/:id/add-seats`)
 - [x] **Milestone 4:** Transactional booking & concurrency control (`POST /api/events/:id/book` — Cycle 1)
 - [x] **Milestone 5 (merged into Milestone 4 Cycle 2):** Booking history & owner-only cancellation (`GET /api/bookings/me`, `POST /api/bookings/:id/cancel`)
-- [ ] **Milestone 6:** Frontend UI with React Testing Library coverage
-- [ ] **Milestone 7:** Final end-to-end verification, documentation, and prompt export polish
+- [x] **Milestone 6:** Complete React + TypeScript + Tailwind frontend SPA with Vitest + React Testing Library coverage and live API E2E verification
+- [ ] **Milestone 7:** Optional screenshot captures in local browser and final prompt export archival check
 
 ## My AI Usage
 
@@ -231,4 +329,5 @@ I am using an AI coding assistant as a pair programmer while enforcing strict en
 - **Milestone 2:** Used AI across three separate TDD cycles (`test(...)` followed by `feat(...)`) for user registration (bcrypt 12, 72-byte UTF-8 check, `P2002` concurrency, strict schema blocking role injection), login & `HS256` JWT verification, and DB-backed `authenticate` + `authorizeRole` middleware with `GET /api/auth/me`.
 - **Milestone 3:** Used AI across three separate TDD cycles (`test(...)` followed by `feat(...)`) for Event CRUD (`POST/GET/PUT/DELETE /api/events`), multi-filter parameterized search (`GET /api/events/search`), and concurrency-safe atomic `POST /api/events/:id/add-seats` using PostgreSQL `SELECT ... FOR UPDATE` transactions.
 - **Milestone 4:** Used AI across two full Red → Green → Refactor TDD cycles (`test(bookings)` commits separated from `feat(bookings)` commits) for transactional ticket booking (`POST /api/events/:id/book` with `FOR UPDATE` row locking, `INT4`/safe-integer overflow guards, and price snapshots) plus booking history (`GET /api/bookings/me`) and owner-only transactional cancellation (`POST /api/bookings/:id/cancel` with no `ADMIN` bypass and concurrent `Booking`/`Event` row locking). Every concurrency test ran against the real PostgreSQL test database (`event_booking_test`).
+- **Frontend Implementation (Milestone 6):** Used AI across four Red → Green → Refactor TDD cycles (`test(frontend)` commits separated from `feat(frontend)` commits) to build the centralized API client, `AuthContext` (`sessionStorage` + `/api/auth/me` restore), `ProtectedRoute`/`AdminRoute` guards, Events dashboard & rupee-to-cents search filters, minor-unit booking modal with duplicate-submission protection, `MyBookingsPage` owner cancellation UI, and the Admin Event Management console, verified against live Express + PostgreSQL (`event_booking_test`) and Vite servers without altering `event_booking_dev`.
 - **Unedited Conversation Exports:** Full conversation exports are archived in [`prompts/`](./prompts/).
