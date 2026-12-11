@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminRoute } from './routes/AdminRoute';
@@ -20,14 +21,7 @@ export function AppRoutes() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Navigate to="/events" replace />} />
             <Route path="/events" element={<EventsPage />} />
-            <Route
-              path="/bookings"
-              element={
-                <AppLayout>
-                  <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
-                </AppLayout>
-              }
-            />
+            <Route path="/bookings" element={<MyBookingsPage />} />
           </Route>
 
           <Route element={<AdminRoute />}>

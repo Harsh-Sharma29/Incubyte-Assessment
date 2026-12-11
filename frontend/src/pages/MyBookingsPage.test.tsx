@@ -139,7 +139,8 @@ describe('MyBookingsPage (booking history & cancellation UI)', () => {
     expect(screen.getByText('AI2027')).toBeInTheDocument();
     expect(screen.getByText('Past Hackathon')).toBeInTheDocument();
     expect(screen.getByText('Rock Arena')).toBeInTheDocument();
-    expect(screen.getByText('₹3,000.00')).toBeInTheDocument();
+    expect(screen.getAllByText('₹1,500.00')).toHaveLength(2);
+    expect(screen.getAllByText('₹3,000.00')).toHaveLength(2);
     expect(screen.getByText('CANCELLED')).toBeInTheDocument();
     expect(screen.getByText(/cancelled at/i)).toBeInTheDocument();
 

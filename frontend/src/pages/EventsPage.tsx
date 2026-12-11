@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getReadableApiError } from '../api/client';
 import { listEventsApi, searchEventsApi } from '../api/events.api';
+import { BookingModal } from '../components/events/BookingModal';
 import { EventCard } from '../components/events/EventCard';
 import { EventFilters } from '../components/events/EventFilters';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -8,7 +9,9 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { SkeletonCardGrid } from '../components/ui/Loader';
+import { useToast } from '../context/ToastContext';
 import type { EventItem, EventSearchFilters } from '../types/event';
+import { formatCurrencyCents } from '../utils/format';
 
 function hasAnyFilter(filters: EventSearchFilters): boolean {
   return Boolean(
@@ -23,10 +26,13 @@ function hasAnyFilter(filters: EventSearchFilters): boolean {
 }
 
 export function EventsPage() {
+  const { showToast } = useToast();
+
   const [events, setEvents] = useState<EventItem[]>([]);
   const [activeFilters, setActiveFilters] = useState<EventSearchFilters>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   const loadEvents = useCallback(async (filters: EventSearchFilters = {}) => {
     setLoading(true);
@@ -117,11 +123,30 @@ export function EventsPage() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((eventItem) => (
-              <EventCard key={eventItem.id} event={eventItem} />
+              <EventCard
+                key={eventItem.id}
+                event={eventItem}
+                onBook={(eventToBook) => setSelectedEvent(eventToBook)}
+              />
             ))}
           </div>
         )}
       </div>
+
+      <BookingModal
+        event={selectedEvent}
+        isOpen={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+        onBooked={(booking) => {
+          showToast({
+            type: 'success',
+            title: 'Tickets booked!',
+            message: `Reserved ${booking.tickets} ticket(s) (${formatCurrencyCents(booking.totalPriceCents)}).`,
+          });
+          setSelectedEvent(null);
+          void loadEvents(activeFilters);
+        }}
+      />
     </AppLayout>
   );
 }
