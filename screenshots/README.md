@@ -41,12 +41,15 @@ Follow the steps below to launch the application locally in **Windows PowerShell
 
 ## Required Pages & States to Capture
 
-Open `http://localhost:5173` in a browser and save screenshots inside `screenshots/`:
+Open `http://localhost:5173` in a browser and save screenshots inside `screenshots/` using these exact filenames:
 
-1. `01-login.png` — `/login` Sign-in page (including password toggle/validation state if helpful)
+1. `01-login.png` — `/login` Sign-in page
 2. `02-register.png` — `/register` User registration page
-3. `03-events-dashboard.png` — `/events` Upcoming Events dashboard showing INR cards and active search filters
-4. `04-booking-modal.png` — `/events` "Reserve Event Tickets" modal showing ticket count selector and minor-unit total price
-5. `05-my-bookings.png` — `/bookings` Booking History showing `CONFIRMED` & `CANCELLED` cards, price snapshots, and Cancel confirmation dialog
-6. `06-admin-events.png` — `/admin/events` Admin Event Management dashboard (with Create/Edit modal or Add Seats action)
-7. `07-mobile-responsive.png` — Mobile viewport (`375x812`) on `/events` showing responsive layout with no horizontal overflow
+3. `03-events-dashboard.png` — `/events` Upcoming Events dashboard showing INR cards and seat availability
+4. `04-event-search.png` — `/events` Filtered event search results with active filter pills
+5. `05-booking.png` — `/events` "Reserve Event Tickets" modal showing ticket quantity selector and minor-unit total calculation
+6. `06-my-bookings.png` — `/bookings` Booking History showing `CONFIRMED` & `CANCELLED` cards, price snapshots, and Cancel option
+7. `07-mobile-responsive.png` — Mobile viewport (`375x812`) on `/events` showing responsive hamburger nav and single-column cards
+
+Optional extra capture:
+- `08-admin-events.png` — `/admin/events` Admin Event Management console (Create/Edit modal, Add Seats, Delete)

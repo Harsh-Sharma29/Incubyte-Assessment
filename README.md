@@ -301,7 +301,15 @@ Verified on **2026-12-12** (full report archived in [`reports/test-report.txt`](
 
 Automated browser screenshot capture could not run in this environment because Playwright is not installed and Chrome DevTools remote debugging (`DevToolsActivePort`) was unavailable on the host. No fabricated or placeholder screenshots are included.
 
-Manual capture instructions and the exact target screens (`/login`, `/register`, `/events` + search filters, Booking modal, `/bookings`, `/admin/events`, and mobile `375px` view) are documented in [`screenshots/README.md`](./screenshots/README.md).
+Manual capture instructions and startup steps are documented in [`screenshots/README.md`](./screenshots/README.md). Target relative files to populate before creating the submission bundle:
+
+- [`screenshots/01-login.png`](./screenshots/01-login.png) — Login page *(pending manual capture)*
+- [`screenshots/02-register.png`](./screenshots/02-register.png) — Registration page *(pending manual capture)*
+- [`screenshots/03-events-dashboard.png`](./screenshots/03-events-dashboard.png) — Upcoming Events dashboard *(pending manual capture)*
+- [`screenshots/04-event-search.png`](./screenshots/04-event-search.png) — Event search & combined filters *(pending manual capture)*
+- [`screenshots/05-booking.png`](./screenshots/05-booking.png) — Ticket booking dialog *(pending manual capture)*
+- [`screenshots/06-my-bookings.png`](./screenshots/06-my-bookings.png) — My Bookings & cancellation view *(pending manual capture)*
+- [`screenshots/07-mobile-responsive.png`](./screenshots/07-mobile-responsive.png) — Mobile responsive (`375px`) view *(pending manual capture)*
 
 ## Technical Decisions and Challenges
 
@@ -354,5 +362,9 @@ I used AI tools as pair-programming assistants under strict human-reviewed Red �
 - **Engineering Verification & Safeguards:**
   - Every generated database constraint, concurrency lock, validation schema, component contract, and test result was inspected and executed directly against real PostgreSQL (`event_booking_test`) and jsdom test runners before committing.
   - No test results, screenshots, or conversation exports were fabricated.
+- **Reflection on Responsible AI Use:**
+  - Using AI strictly inside **Red → Green → Refactor** cycles prevented speculative or untested code from entering the repository, because failing tests were demonstrated before implementation commits were written.
+  - Critical security boundaries—especially DB-backed RBAC (never trusting stale JWT `ADMIN` claims), PostgreSQL `FOR UPDATE` row locking order, immutable booking price snapshots, minor-unit INR arithmetic, and `.env` isolation—were reviewed independently rather than accepted blindly.
+  - Where automation had real environmental limits (unavailable Chrome DevTools for screenshots and inaccessible external ChatGPT logs), limitations were reported transparently rather than worked around with fake outputs.
 - **Remaining Manual Export Requirement (`prompts/`):**
   - Complete, unedited original conversation histories must be exported into [`prompts/chatgpt/`](./prompts/chatgpt/) and [`prompts/antigravity/`](./prompts/antigravity/) before final submission (see [`prompts/README.md`](./prompts/README.md)). Until those export files are added, the unedited conversation history requirement remains pending manual export.
