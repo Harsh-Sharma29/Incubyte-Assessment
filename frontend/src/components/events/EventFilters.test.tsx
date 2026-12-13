@@ -47,4 +47,37 @@ describe('EventFilters validation and state', () => {
     expect(screen.getByText(/start date cannot be after end date/i)).toBeInTheDocument();
     expect(onSearch).not.toHaveBeenCalled();
   });
+
+  it('renders Category as a dropdown list including dynamic options and supports quick All/category chips', async () => {
+    const user = userEvent.setup();
+    const onSearch = vi.fn();
+    const onClear = vi.fn();
+
+    render(
+      <EventFilters
+        activeFilters={{ category: 'Conference', name: 'Summit' }}
+        loading={false}
+        availableCategories={['Meetup', 'Conference']}
+        onSearch={onSearch}
+        onClear={onClear}
+      />,
+    );
+
+    const categorySelect = screen.getByLabelText(/category/i);
+    expect(categorySelect.tagName).toBe('SELECT');
+    expect(screen.getByRole('option', { name: /all categories/i })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Meetup' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Theatre' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^#?workshop$/i }));
+    expect(onSearch).toHaveBeenLastCalledWith({
+      category: 'Workshop',
+      name: 'Summit',
+    });
+
+    await user.click(screen.getByRole('button', { name: /^all$/i }));
+    expect(onSearch).toHaveBeenLastCalledWith({
+      name: 'Summit',
+    });
+  });
 });

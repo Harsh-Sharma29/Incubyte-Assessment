@@ -176,7 +176,7 @@ describe('EventsPage (dashboard & search integration)', () => {
 
     await user.type(screen.getByLabelText(/search by name/i), 'Jazz');
     await user.type(screen.getByLabelText(/venue/i), 'Mumbai');
-    await user.type(screen.getByLabelText(/category/i), 'Concert');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'Concert');
     await user.type(screen.getByLabelText(/start date/i), '2027-01-01');
     await user.type(screen.getByLabelText(/end date/i), '2027-12-31');
     await user.type(screen.getByLabelText(/min price/i), '1500');
