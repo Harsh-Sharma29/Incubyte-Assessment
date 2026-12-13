@@ -19,7 +19,7 @@ export function Navbar() {
     `rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${
       isActive
         ? 'border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs'
-        : 'border-transparent text-ink-secondary hover:bg-footer hover:text-ink-primary'
+        : 'border-transparent text-ink-primary hover:border-stroke/30 hover:bg-footer'
     }`;
 
   return (

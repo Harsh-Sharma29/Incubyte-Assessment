@@ -28,7 +28,7 @@ function getAvailabilityBadge(availableSeats: number, started: boolean) {
   if (availableSeats <= 10) {
     return {
       label: 'Low Seats',
-      className: 'border-status-warning bg-amber-50 text-status-warning',
+      className: 'border-status-warning bg-amber-100 text-amber-900',
     };
   }
   return {

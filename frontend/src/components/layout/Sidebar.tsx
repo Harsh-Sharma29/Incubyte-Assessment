@@ -14,7 +14,7 @@ export function Sidebar() {
   return (
     <aside className="hidden w-60 shrink-0 lg:block">
       <div className="surface-card sticky top-20 rounded-2xl p-4 shadow-brutal-xs">
-        <p className="px-3 pb-2.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
+        <p className="px-3 pb-2.5 text-xs font-bold uppercase tracking-wider text-ink-secondary">
           Workspace
         </p>
         <nav aria-label="Dashboard Sidebar" className="flex flex-col gap-1.5">

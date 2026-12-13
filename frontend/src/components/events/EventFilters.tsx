@@ -125,7 +125,7 @@ export function EventFilters({
               className={`min-h-[32px] rounded-full border px-3 py-1 text-xs font-bold transition-all ${
                 category.toLowerCase() === quickCategory.toLowerCase()
                   ? 'border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs'
-                  : 'border-stroke bg-surface text-ink-secondary hover:bg-accent-butter hover:text-ink-primary'
+                  : 'border-stroke bg-surface text-ink-primary hover:bg-accent-butter'
               }`}
             >
               #{quickCategory}
