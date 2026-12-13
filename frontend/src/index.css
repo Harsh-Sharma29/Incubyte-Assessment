@@ -1,3 +1,68 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --bg-primary: #030708;
+  --bg-secondary: #101719;
+  --bg-elevated: #1a2225;
+  --accent-primary: #4de3d5;
+  --accent-secondary: #39c5ef;
+  --text-primary: #f5f7f7;
+  --text-secondary: #a5afb2;
+  --border-subtle: #273236;
+  --accent-gradient: linear-gradient(110deg, #4de3d5 0%, #39c5ef 100%);
+  --canvas-glow: radial-gradient(
+    ellipse 75% 42% at 50% -8%,
+    rgba(77, 227, 213, 0.12),
+    rgba(57, 197, 239, 0.04) 45%,
+    transparent 75%
+  );
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer components {
+  .app-canvas {
+    background-color: var(--bg-primary);
+    background-image: var(--canvas-glow);
+  }
+
+  .surface-panel {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .surface-card {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-accent-gradient {
+    background-image: var(--accent-gradient);
+    color: #030708;
+    box-shadow: 0 4px 18px -4px rgba(77, 227, 213, 0.35);
+  }
+
+  .btn-accent-gradient:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: 0 8px 24px -4px rgba(57, 197, 239, 0.45);
+  }
+
+  .btn-accent-gradient:disabled {
+    opacity: 0.42;
+    box-shadow: none;
+  }
+}

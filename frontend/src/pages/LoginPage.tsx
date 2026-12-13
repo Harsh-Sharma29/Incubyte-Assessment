@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getReadableApiError } from '../api/client';
+import { BrandMark } from '../components/ui/BrandMark';
 import { Button } from '../components/ui/Button';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { Input } from '../components/ui/Input';
@@ -75,72 +76,78 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 p-4 sm:p-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg sm:p-8">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-base font-bold text-white shadow-sm">
-            ET
+    <main className="app-canvas flex min-h-screen items-center justify-center p-4 sm:p-6">
+      <div className="surface-card relative w-full max-w-md overflow-hidden rounded-2xl shadow-panel">
+        <div
+          aria-hidden="true"
+          className="h-1 w-full bg-gradient-to-r from-accent-primary via-accent-secondary to-accent-primary/40"
+        />
+        <div className="p-6 sm:p-8">
+          <div className="mb-7 text-center">
+            <div className="mb-4 flex justify-center">
+              <BrandMark />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink-primary">
+              Event Ticket Booking System
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Sign in to discover upcoming events and book tickets
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Event Ticket Booking System
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Sign in to discover upcoming events and book tickets
+
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
+            {apiError && <ErrorMessage message={apiError} />}
+
+            <Input
+              label="Email address"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              error={fieldErrors.email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+
+            <Input
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              error={fieldErrors.password}
+              onChange={(e) => setPassword(e.target.value)}
+              rightAdornment={
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="rounded px-2 py-1 text-xs font-medium text-accent-primary transition-colors hover:bg-elevated hover:text-accent-secondary focus:outline-none focus:ring-2 focus:ring-accent-primary"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              }
+            />
+
+            <Button
+              type="submit"
+              size="lg"
+              isLoading={submitting}
+              className="mt-2 w-full"
+            >
+              {submitting ? 'Signing in...' : 'Sign in'}
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-stroke pt-5 text-center text-sm text-ink-secondary">
+            New to Event Ticket Booking?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-accent-primary transition-colors hover:text-accent-secondary"
+            >
+              Create an account
+            </Link>
           </p>
         </div>
-
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
-          {apiError && <ErrorMessage message={apiError} />}
-
-          <Input
-            label="Email address"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            error={fieldErrors.email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <Input
-            label="Password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            error={fieldErrors.password}
-            onChange={(e) => setPassword(e.target.value)}
-            rightAdornment={
-              <button
-                type="button"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            }
-          />
-
-          <Button
-            type="submit"
-            size="lg"
-            isLoading={submitting}
-            className="w-full"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          New to Event Ticket Booking?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            Create an account
-          </Link>
-        </p>
       </div>
     </main>
   );

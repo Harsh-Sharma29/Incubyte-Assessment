@@ -12,13 +12,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-500 disabled:bg-indigo-300',
+    'btn-accent-gradient font-semibold focus-visible:ring-accent-primary',
   secondary:
-    'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus-visible:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400',
+    'bg-surface text-ink-primary border border-stroke hover:border-accent-primary/50 hover:text-accent-primary focus-visible:ring-accent-primary disabled:opacity-45 disabled:hover:border-stroke disabled:hover:text-ink-primary',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-300',
+    'bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 hover:border-rose-400/50 focus-visible:ring-rose-400 disabled:opacity-45',
   ghost:
-    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-indigo-500',
+    'bg-transparent text-ink-secondary hover:bg-elevated hover:text-ink-primary focus-visible:ring-accent-primary',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -41,7 +41,7 @@ export function Button({
     <button
       type={type}
       disabled={Boolean(disabled || isLoading)}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {isLoading && (

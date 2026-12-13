@@ -68,17 +68,17 @@ export function EventsPage() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
               Upcoming Events
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Discover live events and reserve seats with instant confirmation.
+            <p className="mt-1 text-sm text-ink-secondary">
+              Discover live events and reserve seats with instant atomic confirmation.
             </p>
           </div>
           {!loading && !error && (
-            <p className="text-sm font-medium text-slate-600">
+            <p className="rounded-full border border-stroke bg-surface px-3 py-1 text-xs font-medium tabular-nums text-accent-primary self-start sm:self-auto">
               Showing {events.length} {events.length === 1 ? 'event' : 'events'}
             </p>
           )}

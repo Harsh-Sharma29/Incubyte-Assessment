@@ -56,6 +56,13 @@ export function BookingModal({
   const eventUnavailable =
     event.availableSeats <= 0 || isEventStarted(event.startsAt);
 
+  const adjustQuantity = (delta: number) => {
+    const base = Number.isInteger(parsedTickets) && parsedTickets >= 1 ? parsedTickets : 1;
+    const next = Math.min(Math.max(1, base + delta), Math.max(1, event.availableSeats));
+    setTicketsRaw(String(next));
+    setValidationError(null);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (inFlightRef.current || submitting) {
@@ -105,28 +112,28 @@ export function BookingModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Reserve Event Tickets">
-      <div className="space-y-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="space-y-5">
+        <div className="surface-panel rounded-xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+            <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2.5 py-0.5 text-xs font-semibold text-accent-primary">
               {event.category}
             </span>
-            <span className="font-mono text-xs font-semibold text-slate-500">
+            <span className="font-mono text-xs font-semibold text-ink-secondary">
               {event.eventCode}
             </span>
           </div>
-          <h3 className="mt-2 text-base font-bold text-slate-900">{event.name}</h3>
-          <p className="mt-1 text-xs text-slate-600">
+          <h3 className="mt-2.5 text-base font-bold text-ink-primary">{event.name}</h3>
+          <p className="mt-1 text-xs text-ink-secondary">
             {event.venue} · {formatEventDateTime(event.startsAt)}
           </p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5 text-sm">
-            <span className="text-slate-600">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stroke pt-3 text-sm">
+            <span className="text-ink-secondary">
               Unit price:{' '}
-              <strong className="text-slate-900">
+              <strong className="tabular-nums text-ink-primary">
                 {formatCurrencyCents(event.ticketPriceCents)}
               </strong>
             </span>
-            <span className="font-medium text-emerald-700">
+            <span className="font-semibold tabular-nums text-accent-primary">
               {event.availableSeats} seats available
             </span>
           </div>
@@ -135,28 +142,52 @@ export function BookingModal({
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
           {apiError && <ErrorMessage message={apiError} />}
 
-          <Input
-            label="Number of tickets"
-            type="number"
-            min={1}
-            max={event.availableSeats}
-            step={1}
-            value={ticketsRaw}
-            error={validationError ?? undefined}
-            onChange={(e) => setTicketsRaw(e.target.value)}
-            disabled={eventUnavailable || submitting}
-          />
+          <div className="flex items-start gap-2">
+            <div className="flex-1">
+              <Input
+                label="Number of tickets"
+                type="number"
+                min={1}
+                max={event.availableSeats}
+                step={1}
+                value={ticketsRaw}
+                error={validationError ?? undefined}
+                onChange={(e) => setTicketsRaw(e.target.value)}
+                disabled={eventUnavailable || submitting}
+              />
+            </div>
+            <div className="mt-[26px] flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Decrease tickets"
+                disabled={eventUnavailable || submitting || effectiveQty <= 1}
+                onClick={() => adjustQuantity(-1)}
+                className="flex h-[42px] w-10 items-center justify-center rounded-lg border border-accent-primary/35 bg-surface text-base font-semibold text-accent-primary transition-colors hover:border-accent-primary hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Increase tickets"
+                disabled={eventUnavailable || submitting || effectiveQty >= event.availableSeats}
+                onClick={() => adjustQuantity(1)}
+                className="flex h-[42px] w-10 items-center justify-center rounded-lg border border-accent-primary/35 bg-surface text-base font-semibold text-accent-primary transition-colors hover:border-accent-primary hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+          </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-indigo-50 px-4 py-3">
-            <span className="text-sm font-medium text-indigo-900">
+          <div className="flex items-center justify-between rounded-xl border border-accent-primary/35 bg-accent-primary/10 px-4 py-3.5">
+            <span className="text-sm font-medium text-ink-primary">
               Total payable
             </span>
-            <span className="text-lg font-bold text-indigo-950">
+            <span className="text-xl font-bold tabular-nums text-accent-primary">
               {formatCurrencyCents(totalCents)}
             </span>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-stroke pt-4">
             <Button variant="secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>

@@ -18,19 +18,19 @@ export function AdminRoute() {
   if (!isAdmin) {
     return (
       <AppLayout>
-        <section className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">
+        <section className="surface-card mx-auto max-w-lg rounded-2xl border-rose-500/35 p-8 text-center shadow-panel">
+          <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
             403 · Forbidden
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="mt-2 text-2xl font-bold text-ink-primary">
             Administrator privileges required
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-secondary">
             Your account does not have administrator permissions to manage events.
           </p>
           <Link
             to="/events"
-            className="mt-6 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="btn-accent-gradient mt-6 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all"
           >
             Back to Events
           </Link>

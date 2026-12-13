@@ -106,10 +106,10 @@ export function EventFilters({
   return (
     <section
       aria-label="Event Search Filters"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="surface-panel rounded-2xl p-5"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
           Search &amp; Filter Events
         </h2>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -122,10 +122,10 @@ export function EventFilters({
                 setValidationError(null);
                 onSearch({ ...activeFilters, category: quickCategory });
               }}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 category.toLowerCase() === quickCategory.toLowerCase()
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                  ? 'border-accent-primary/40 bg-accent-primary/15 text-accent-primary'
+                  : 'border-stroke bg-elevated text-ink-secondary hover:border-accent-primary/45 hover:text-accent-primary'
               }`}
             >
               #{quickCategory}
@@ -204,19 +204,19 @@ export function EventFilters({
         </div>
 
         {validationError && (
-          <p role="alert" className="text-xs font-medium text-rose-600">
+          <p role="alert" className="text-xs font-medium text-rose-400">
             {validationError}
           </p>
         )}
       </form>
 
       {activeBadges.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-          <span className="text-xs font-semibold text-slate-500">Active filters:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stroke pt-3">
+          <span className="text-xs font-semibold text-ink-secondary">Active filters:</span>
           {activeBadges.map((badge) => (
             <span
               key={badge}
-              className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
+              className="rounded-full border border-accent-secondary/30 bg-accent-secondary/10 px-2.5 py-0.5 text-xs font-medium text-accent-secondary"
             >
               {badge}
             </span>

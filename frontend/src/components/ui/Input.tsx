@@ -19,7 +19,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-sm font-medium text-slate-700"
+        className="mb-1.5 block text-sm font-medium text-ink-primary/90"
       >
         {label}
       </label>
@@ -29,13 +29,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+          className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink-primary transition-colors placeholder:text-ink-secondary/50 focus:outline-none focus:ring-2 ${
             rightAdornment ? 'pr-20' : ''
           } ${
             error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-              : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
-          } disabled:bg-slate-50 disabled:text-slate-500 ${className}`}
+              ? 'border-rose-500/70 focus:border-rose-400 focus:ring-rose-500/25'
+              : 'border-stroke focus:border-accent-primary focus:ring-accent-primary/20'
+          } disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
           {...rest}
         />
         {rightAdornment && (
@@ -45,11 +45,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p id={errorId} className="mt-1 text-xs font-medium text-rose-600">
+        <p id={errorId} className="mt-1.5 text-xs font-medium text-rose-400">
           {error}
         </p>
       ) : helperText ? (
-        <p className="mt-1 text-xs text-slate-500">{helperText}</p>
+        <p className="mt-1.5 text-xs text-ink-secondary">{helperText}</p>
       ) : null}
     </div>
   );

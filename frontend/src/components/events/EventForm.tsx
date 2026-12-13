@@ -212,7 +212,7 @@ export function EventForm({
         />
       )}
 
-      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-stroke pt-4">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>

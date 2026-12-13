@@ -40,23 +40,23 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-canvas/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
       <div
-        className={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl`}
+        className={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-stroke bg-elevated p-6 shadow-panel`}
       >
-        <div className="mb-4 flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-stroke pb-3.5">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-ink-primary">
             {title}
           </h2>
           <button
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-surface hover:text-accent-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
           >
             ✕
           </button>

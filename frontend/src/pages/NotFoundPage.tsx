@@ -5,16 +5,16 @@ export function NotFoundPage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <p className="text-sm font-semibold text-indigo-600">404</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Page not found</h1>
-        <p className="mt-2 text-sm text-slate-600">
+    <main className="app-canvas flex min-h-screen items-center justify-center p-6">
+      <div className="surface-card max-w-md rounded-2xl p-8 text-center shadow-panel">
+        <p className="font-mono text-sm font-semibold text-accent-primary">404</p>
+        <h1 className="mt-2 text-2xl font-bold text-ink-primary">Page not found</h1>
+        <p className="mt-2 text-sm text-ink-secondary">
           The page you are looking for does not exist or has been moved.
         </p>
         <Link
           to={isAuthenticated ? '/events' : '/login'}
-          className="mt-6 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          className="btn-accent-gradient mt-6 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all"
         >
           {isAuthenticated ? 'Return to Events' : 'Go to Sign in'}
         </Link>

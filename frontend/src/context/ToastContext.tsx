@@ -29,9 +29,9 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const TOAST_STYLES: Record<ToastType, string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-  error: 'border-rose-200 bg-rose-50 text-rose-900',
-  info: 'border-indigo-200 bg-indigo-50 text-indigo-900',
+  success: 'border-accent-primary/40 bg-elevated text-ink-primary shadow-cyan-sm',
+  error: 'border-rose-500/40 bg-elevated text-rose-200 shadow-panel',
+  info: 'border-accent-secondary/40 bg-elevated text-ink-primary shadow-cyan-sm',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -78,25 +78,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toasts.length > 0 && (
         <div
           aria-live="polite"
-          className="fixed right-4 top-4 z-50 flex w-full max-w-sm flex-col gap-2 pointer-events-none"
+          className="pointer-events-none fixed right-4 top-4 z-50 flex w-full max-w-sm flex-col gap-2"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border p-4 shadow-lg transition-all ${TOAST_STYLES[toast.type]}`}
+              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border p-4 backdrop-blur-md transition-all ${TOAST_STYLES[toast.type]}`}
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{toast.title}</p>
                 {toast.message && (
-                  <p className="mt-1 text-xs opacity-90">{toast.message}</p>
+                  <p className="mt-1 text-xs text-ink-secondary">{toast.message}</p>
                 )}
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismissToast(toast.id)}
-                className="rounded-md px-1.5 py-0.5 text-xs font-medium opacity-75 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="rounded-md px-1.5 py-0.5 text-xs font-medium text-ink-secondary hover:bg-surface hover:text-ink-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
               >
                 ✕
               </button>
