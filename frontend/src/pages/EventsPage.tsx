@@ -29,6 +29,7 @@ export function EventsPage() {
   const { showToast } = useToast();
 
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [knownCategories, setKnownCategories] = useState<string[]>([]);
   const [activeFilters, setActiveFilters] = useState<EventSearchFilters>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,16 @@ export function EventsPage() {
         ? await searchEventsApi(filters)
         : await listEventsApi();
       setEvents(response.events);
+      setKnownCategories((prev) => {
+        const merged = new Map<string, string>();
+        for (const entry of [...prev, ...response.events.map((item) => item.category)]) {
+          const trimmed = entry.trim();
+          if (trimmed && !merged.has(trimmed.toLowerCase())) {
+            merged.set(trimmed.toLowerCase(), trimmed);
+          }
+        }
+        return Array.from(merged.values());
+      });
     } catch (err) {
       setError(getReadableApiError(err, 'Unable to load events right now.'));
     } finally {
@@ -86,6 +97,7 @@ export function EventsPage() {
 
         <EventFilters
           activeFilters={activeFilters}
+          availableCategories={knownCategories}
           loading={loading}
           onSearch={handleSearch}
           onClear={handleClearFilters}

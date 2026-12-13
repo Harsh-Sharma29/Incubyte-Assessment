@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import type { EventSearchFilters } from '../../types/event';
 import { formatCurrencyCents, rupeesToCents } from '../../utils/format';
 import { Button } from '../ui/Button';
@@ -6,19 +6,29 @@ import { Input } from '../ui/Input';
 
 export interface EventFiltersProps {
   activeFilters: EventSearchFilters;
+  availableCategories?: string[];
   loading: boolean;
   onSearch: (filters: EventSearchFilters) => void;
   onClear: () => void;
 }
 
-const QUICK_CATEGORIES = ['Conference', 'Concert', 'Workshop', 'Sports', 'Comedy'];
+const DEFAULT_CATEGORIES = [
+  'Conference',
+  'Concert',
+  'Workshop',
+  'Sports',
+  'Comedy',
+  'Theatre',
+];
 
 export function EventFilters({
   activeFilters,
+  availableCategories = [],
   loading,
   onSearch,
   onClear,
 }: EventFiltersProps) {
+  const categorySelectId = useId();
   const [name, setName] = useState('');
   const [venue, setVenue] = useState('');
   const [category, setCategory] = useState('');
@@ -27,6 +37,17 @@ export function EventFilters({
   const [minPriceRupees, setMinPriceRupees] = useState('');
   const [maxPriceRupees, setMaxPriceRupees] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  const categoryOptions = useMemo(() => {
+    const merged = new Map<string, string>();
+    for (const item of [...DEFAULT_CATEGORIES, ...availableCategories]) {
+      const trimmed = item.trim();
+      if (trimmed && !merged.has(trimmed.toLowerCase())) {
+        merged.set(trimmed.toLowerCase(), trimmed);
+      }
+    }
+    return Array.from(merged.values());
+  }, [availableCategories]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -113,7 +134,27 @@ export function EventFilters({
           Search &amp; Filter Events
         </h2>
         <div className="flex flex-wrap items-center gap-1.5">
-          {QUICK_CATEGORIES.map((quickCategory) => (
+          <button
+            type="button"
+            onClick={() => {
+              setCategory('');
+              setValidationError(null);
+              const { category: _removedCategory, ...remaining } = activeFilters;
+              if (Object.keys(remaining).length > 0) {
+                onSearch(remaining);
+              } else {
+                onClear();
+              }
+            }}
+            className={`min-h-[32px] rounded-full border px-3 py-1 text-xs font-bold transition-all ${
+              category === '' && !activeFilters.category
+                ? 'border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs'
+                : 'border-stroke bg-surface text-ink-primary hover:bg-accent-butter'
+            }`}
+          >
+            All
+          </button>
+          {categoryOptions.map((quickCategory) => (
             <button
               key={quickCategory}
               type="button"
@@ -152,14 +193,35 @@ export function EventFilters({
             value={venue}
             onChange={(e) => setVenue(e.target.value)}
           />
-          <Input
-            label="Category"
-            type="text"
-            shape="pill"
-            placeholder="e.g. Conference"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          />
+          <div className="w-full">
+            <label
+              htmlFor={categorySelectId}
+              className="mb-1.5 block text-sm font-semibold text-ink-primary"
+            >
+              Category
+            </label>
+            <div className="relative">
+              <select
+                id={categorySelectId}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="min-h-[44px] w-full appearance-none rounded-full border border-stroke bg-surface px-5 py-2.5 pr-10 text-base text-ink-primary transition-colors focus:border-ink-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/65 sm:text-sm"
+              >
+                <option value="">All categories</option>
+                {categoryOptions.map((optionCategory) => (
+                  <option key={optionCategory} value={optionCategory}>
+                    {`${optionCategory} events`}
+                  </option>
+                ))}
+              </select>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs font-bold text-ink-secondary"
+              >
+                ▾
+              </span>
+            </div>
+          </div>
           <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
             <Input
               label="Min price (INR)"

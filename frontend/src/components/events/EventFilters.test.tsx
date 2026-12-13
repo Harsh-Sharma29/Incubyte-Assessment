@@ -66,8 +66,8 @@ describe('EventFilters validation and state', () => {
     const categorySelect = screen.getByLabelText(/category/i);
     expect(categorySelect.tagName).toBe('SELECT');
     expect(screen.getByRole('option', { name: /all categories/i })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Meetup' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Theatre' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Meetup events' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Theatre events' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^#?workshop$/i }));
     expect(onSearch).toHaveBeenLastCalledWith({
