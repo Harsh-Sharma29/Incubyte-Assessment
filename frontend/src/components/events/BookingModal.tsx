@@ -9,6 +9,7 @@ import {
   formatEventDateTime,
   isEventStarted,
 } from '../../utils/format';
+import { getCategoryBadgeClass } from '../../utils/theme';
 import { Button } from '../ui/Button';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import { Input } from '../ui/Input';
@@ -114,26 +115,30 @@ export function BookingModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Reserve Event Tickets">
       <div className="space-y-5">
         <div className="surface-panel rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2.5 py-0.5 text-xs font-semibold text-accent-primary">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`rounded border px-2 py-0.5 text-xs font-bold ${getCategoryBadgeClass(event.category)}`}
+            >
               {event.category}
             </span>
-            <span className="font-mono text-xs font-semibold text-ink-secondary">
+            <span className="rounded border border-stroke-subtle bg-surface px-2 py-0.5 font-mono text-xs font-semibold text-ink-secondary">
               {event.eventCode}
             </span>
           </div>
-          <h3 className="mt-2.5 text-base font-bold text-ink-primary">{event.name}</h3>
+          <h3 className="mt-2.5 font-heading text-base font-extrabold text-ink-primary">
+            {event.name}
+          </h3>
           <p className="mt-1 text-xs text-ink-secondary">
             {event.venue} · {formatEventDateTime(event.startsAt)}
           </p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stroke pt-3 text-sm">
+          <div className="divider-dashed mt-3 flex flex-wrap items-center justify-between gap-2 pt-3 text-sm">
             <span className="text-ink-secondary">
               Unit price:{' '}
               <strong className="tabular-nums text-ink-primary">
                 {formatCurrencyCents(event.ticketPriceCents)}
               </strong>
             </span>
-            <span className="font-semibold tabular-nums text-accent-primary">
+            <span className="font-bold tabular-nums text-status-success">
               {event.availableSeats} seats available
             </span>
           </div>
@@ -142,7 +147,7 @@ export function BookingModal({
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
           {apiError && <ErrorMessage message={apiError} />}
 
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2.5">
             <div className="flex-1">
               <Input
                 label="Number of tickets"
@@ -156,13 +161,13 @@ export function BookingModal({
                 disabled={eventUnavailable || submitting}
               />
             </div>
-            <div className="mt-[26px] flex items-center gap-1.5">
+            <div className="mt-[28px] flex items-center gap-1.5">
               <button
                 type="button"
                 aria-label="Decrease tickets"
                 disabled={eventUnavailable || submitting || effectiveQty <= 1}
                 onClick={() => adjustQuantity(-1)}
-                className="flex h-[42px] w-10 items-center justify-center rounded-lg border border-accent-primary/35 bg-surface text-base font-semibold text-accent-primary transition-colors hover:border-accent-primary hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-primary-ink flex h-11 w-11 items-center justify-center rounded-full text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-35"
               >
                 −
               </button>
@@ -171,30 +176,36 @@ export function BookingModal({
                 aria-label="Increase tickets"
                 disabled={eventUnavailable || submitting || effectiveQty >= event.availableSeats}
                 onClick={() => adjustQuantity(1)}
-                className="flex h-[42px] w-10 items-center justify-center rounded-lg border border-accent-primary/35 bg-surface text-base font-semibold text-accent-primary transition-colors hover:border-accent-primary hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-primary-ink flex h-11 w-11 items-center justify-center rounded-full text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-35"
               >
                 +
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-accent-primary/35 bg-accent-primary/10 px-4 py-3.5">
-            <span className="text-sm font-medium text-ink-primary">
+          <div className="surface-highlight flex items-center justify-between rounded-xl px-4 py-3.5 shadow-brutal-xs">
+            <span className="text-sm font-bold text-ink-primary">
               Total payable
             </span>
-            <span className="text-xl font-bold tabular-nums text-accent-primary">
+            <span className="font-heading text-xl font-extrabold tabular-nums text-ink-primary">
               {formatCurrencyCents(totalCents)}
             </span>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-stroke pt-4">
-            <Button variant="secondary" onClick={onClose} disabled={submitting}>
+          <div className="flex flex-col-reverse gap-2 border-t border-dashed border-stroke-dashed pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="secondary"
+              onClick={onClose}
+              disabled={submitting}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
             <Button
               type="submit"
               isLoading={submitting}
               disabled={eventUnavailable || submitting}
+              className="w-full sm:w-auto"
             >
               {submitting ? 'Booking...' : 'Confirm Booking'}
             </Button>

@@ -29,9 +29,15 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const TOAST_STYLES: Record<ToastType, string> = {
-  success: 'border-accent-primary/40 bg-elevated text-ink-primary shadow-cyan-sm',
-  error: 'border-rose-500/40 bg-elevated text-rose-200 shadow-panel',
-  info: 'border-accent-secondary/40 bg-elevated text-ink-primary shadow-cyan-sm',
+  success: 'border-stroke bg-surface text-ink-primary shadow-brutal-sm',
+  error: 'border-status-error bg-rose-50 text-status-error shadow-brutal-sm',
+  info: 'border-stroke bg-accent-butter text-ink-primary shadow-brutal-sm',
+};
+
+const TOAST_ACCENT_BAR: Record<ToastType, string> = {
+  success: 'bg-status-success',
+  error: 'bg-status-error',
+  info: 'bg-ink-primary',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -78,25 +84,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toasts.length > 0 && (
         <div
           aria-live="polite"
-          className="pointer-events-none fixed right-4 top-4 z-50 flex w-full max-w-sm flex-col gap-2"
+          className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-full sm:max-w-sm"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border p-4 backdrop-blur-md transition-all ${TOAST_STYLES[toast.type]}`}
+              className={`pointer-events-auto relative flex items-start justify-between gap-3 overflow-hidden rounded-xl border p-4 transition-all ${TOAST_STYLES[toast.type]}`}
             >
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{toast.title}</p>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-1.5 ${TOAST_ACCENT_BAR[toast.type]}`}
+              />
+              <div className="min-w-0 flex-1 pl-2">
+                <p className="font-heading text-sm font-bold">{toast.title}</p>
                 {toast.message && (
-                  <p className="mt-1 text-xs text-ink-secondary">{toast.message}</p>
+                  <p className="mt-1 text-xs font-medium text-ink-secondary">{toast.message}</p>
                 )}
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismissToast(toast.id)}
-                className="rounded-md px-1.5 py-0.5 text-xs font-medium text-ink-secondary hover:bg-surface hover:text-ink-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
+                className="rounded-full border border-stroke-subtle px-2 py-0.5 text-xs font-bold text-ink-secondary transition-colors hover:border-stroke hover:bg-surface-secondary hover:text-ink-primary focus:outline-none focus:ring-2 focus:ring-ink-primary"
               >
                 ✕
               </button>

@@ -96,16 +96,16 @@ export function MyBookingsPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
               My Bookings
             </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
+            <p className="mt-1.5 text-sm text-ink-secondary">
               Review ticket reservations, locked price snapshots, and manage upcoming cancellations.
             </p>
           </div>
           <Link
             to="/events"
-            className="inline-flex items-center justify-center rounded-lg border border-stroke bg-surface px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:border-accent-primary/50 hover:text-accent-primary self-start sm:self-auto"
+            className="inline-flex min-h-[40px] items-center justify-center self-start rounded-full border border-stroke bg-surface px-5 py-2 text-sm font-semibold text-ink-primary transition-colors hover:bg-footer sm:self-auto"
           >
             Browse Events
           </Link>
@@ -127,7 +127,7 @@ export function MyBookingsPage() {
             action={
               <Link
                 to="/events"
-                className="btn-accent-gradient inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all"
+                className="btn-primary-ink inline-flex min-h-[42px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-semibold transition-all"
               >
                 Explore Upcoming Events
               </Link>
@@ -153,11 +153,11 @@ export function MyBookingsPage() {
       >
         {bookingToCancel && (
           <div className="space-y-4">
-            <p className="text-sm text-ink-secondary">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               Are you sure you want to cancel your booking of{' '}
               <strong className="text-ink-primary">{bookingToCancel.tickets}</strong> ticket(s) for{' '}
               <strong className="text-ink-primary">{bookingToCancel.event.name}</strong> (
-              <span className="font-semibold text-accent-primary">
+              <span className="font-bold text-ink-primary">
                 {formatCurrencyCents(bookingToCancel.totalPriceCents)}
               </span>
               )? Seats will be released immediately.
@@ -165,11 +165,12 @@ export function MyBookingsPage() {
 
             {cancelError && <ErrorMessage message={cancelError} />}
 
-            <div className="flex justify-end gap-2 border-t border-stroke pt-4">
+            <div className="flex flex-col-reverse gap-2 border-t border-dashed border-stroke-dashed pt-4 sm:flex-row sm:justify-end">
               <Button
                 variant="secondary"
                 onClick={handleCloseCancelModal}
                 disabled={cancelling}
+                className="w-full sm:w-auto"
               >
                 Keep Booking
               </Button>
@@ -179,6 +180,7 @@ export function MyBookingsPage() {
                 onClick={() => {
                   void handleConfirmCancel();
                 }}
+                className="w-full sm:w-auto"
               >
                 {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
               </Button>

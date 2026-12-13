@@ -22,6 +22,7 @@ import type {
   UpdateEventPayload,
 } from '../types/event';
 import { formatCurrencyCents, formatEventDateTime } from '../utils/format';
+import { getCategoryBadgeClass } from '../utils/theme';
 
 export function AdminEventsPage() {
   const { showToast } = useToast();
@@ -221,38 +222,40 @@ export function AdminEventsPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
               Admin Event Management
             </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
+            <p className="mt-1.5 text-sm text-ink-secondary">
               Create upcoming events, update details, expand seat inventory, or archive listings.
             </p>
           </div>
-          <Button onClick={openCreateModal}>+ Create Event</Button>
+          <Button onClick={openCreateModal} className="self-start sm:self-auto">
+            + Create Event
+          </Button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="surface-panel rounded-2xl p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="surface-card rounded-xl p-4 shadow-brutal-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
               Active Events
             </p>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink-primary">
+            <p className="mt-1.5 font-heading text-2xl font-extrabold tabular-nums text-ink-primary">
               {events.length}
             </p>
           </div>
-          <div className="surface-panel rounded-2xl p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+          <div className="surface-panel rounded-xl p-4 shadow-brutal-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
               Total Capacity
             </p>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink-primary">
+            <p className="mt-1.5 font-heading text-2xl font-extrabold tabular-nums text-ink-primary">
               {totalCapacity}
             </p>
           </div>
-          <div className="surface-panel rounded-2xl p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+          <div className="surface-highlight rounded-xl p-4 shadow-brutal-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-primary">
               Available Seats
             </p>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-accent-primary">
+            <p className="mt-1.5 font-heading text-2xl font-extrabold tabular-nums text-ink-primary">
               {totalAvailable}
             </p>
           </div>
@@ -274,8 +277,8 @@ export function AdminEventsPage() {
             action={<Button onClick={openCreateModal}>+ Create Event</Button>}
           />
         ) : (
-          <div className="surface-card overflow-hidden rounded-2xl">
-            <div className="hidden grid-cols-12 gap-3 border-b border-stroke bg-surface px-5 py-3 text-xs font-semibold uppercase tracking-wider text-ink-secondary md:grid">
+          <div className="surface-card overflow-hidden rounded-2xl shadow-brutal-xs">
+            <div className="hidden grid-cols-12 gap-3 border-b border-stroke bg-surface-secondary px-5 py-3 text-xs font-bold uppercase tracking-wider text-ink-secondary md:grid">
               <div className="col-span-3">Event</div>
               <div className="col-span-3">Venue &amp; Schedule</div>
               <div className="col-span-2">Price</div>
@@ -283,38 +286,40 @@ export function AdminEventsPage() {
               <div className="col-span-3 text-right">Actions</div>
             </div>
 
-            <div className="divide-y divide-stroke">
+            <div className="divide-y divide-stroke-subtle">
               {events.map((eventItem) => (
                 <div
                   key={eventItem.id}
-                  className="grid gap-3 p-4 transition-colors hover:bg-surface/45 md:grid-cols-12 md:items-center md:px-5"
+                  className="grid grid-cols-1 gap-3 p-4 transition-colors hover:bg-surface-secondary/55 md:grid-cols-12 md:items-center md:px-5"
                 >
-                  <div className="md:col-span-3">
+                  <div className="min-w-0 md:col-span-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-accent-primary">
+                      <span className="rounded border border-stroke-subtle bg-surface-secondary px-2 py-0.5 font-mono text-xs font-semibold text-ink-secondary">
                         {eventItem.eventCode}
                       </span>
-                      <span className="rounded-full border border-stroke bg-surface px-2 py-0.5 text-xs font-medium text-ink-secondary">
+                      <span
+                        className={`rounded border px-2 py-0.5 text-xs font-bold ${getCategoryBadgeClass(eventItem.category)}`}
+                      >
                         {eventItem.category}
                       </span>
                     </div>
-                    <h2 className="mt-1 font-semibold text-ink-primary">
+                    <h2 className="mt-1.5 font-heading font-bold text-ink-primary">
                       {eventItem.name}
                     </h2>
                   </div>
 
                   <div className="text-sm text-ink-secondary md:col-span-3">
-                    <p className="font-medium text-ink-primary">{eventItem.venue}</p>
+                    <p className="font-semibold text-ink-primary">{eventItem.venue}</p>
                     <p className="text-xs tabular-nums text-ink-secondary">
                       {formatEventDateTime(eventItem.startsAt)}
                     </p>
                   </div>
 
-                  <div className="text-sm font-semibold tabular-nums text-ink-primary md:col-span-2">
+                  <div className="font-heading text-sm font-extrabold tabular-nums text-ink-primary md:col-span-2">
                     {formatCurrencyCents(eventItem.ticketPriceCents)}
                   </div>
 
-                  <div className="text-sm font-semibold tabular-nums text-accent-secondary md:col-span-1">
+                  <div className="text-sm font-bold tabular-nums text-status-success md:col-span-1">
                     {eventItem.availableSeats} / {eventItem.totalSeats}
                   </div>
 
@@ -322,15 +327,13 @@ export function AdminEventsPage() {
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="border-accent-primary/35 text-accent-primary hover:border-accent-primary"
                       onClick={() => openEditModal(eventItem)}
                     >
                       Edit
                     </Button>
                     <Button
-                      variant="secondary"
+                      variant="accent"
                       size="sm"
-                      className="border-accent-secondary/35 text-accent-secondary hover:border-accent-secondary"
                       onClick={() => openAddSeatsModal(eventItem)}
                     >
                       Add Seats
@@ -376,10 +379,10 @@ export function AdminEventsPage() {
         {addSeatsTarget && (
           <form noValidate onSubmit={handleAddSeatsSubmit} className="space-y-4">
             <div className="surface-panel rounded-xl p-3.5 text-sm">
-              <p className="font-semibold text-ink-primary">{addSeatsTarget.name}</p>
+              <p className="font-heading font-bold text-ink-primary">{addSeatsTarget.name}</p>
               <p className="mt-1 text-xs tabular-nums text-ink-secondary">
                 Current inventory:{' '}
-                <span className="font-medium text-accent-primary">
+                <span className="font-bold text-status-success">
                   {addSeatsTarget.availableSeats} available
                 </span>{' '}
                 / {addSeatsTarget.totalSeats} total seats
@@ -398,15 +401,16 @@ export function AdminEventsPage() {
               onChange={(e) => setSeatsInput(e.target.value)}
             />
 
-            <div className="flex justify-end gap-2 border-t border-stroke pt-4">
+            <div className="flex flex-col-reverse gap-2 border-t border-dashed border-stroke-dashed pt-4 sm:flex-row sm:justify-end">
               <Button
                 variant="secondary"
                 onClick={closeAddSeatsModal}
                 disabled={addingSeats}
+                className="w-full sm:w-auto"
               >
                 Cancel
               </Button>
-              <Button type="submit" isLoading={addingSeats}>
+              <Button type="submit" isLoading={addingSeats} className="w-full sm:w-auto">
                 {addingSeats ? 'Updating...' : 'Confirm Add Seats'}
               </Button>
             </div>
@@ -421,21 +425,24 @@ export function AdminEventsPage() {
       >
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-ink-secondary">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               Are you sure you want to delete{' '}
               <strong className="text-ink-primary">{deleteTarget.name}</strong> (
-              <span className="font-mono text-accent-primary">{deleteTarget.eventCode}</span>)? It
-              will be removed from upcoming listings while existing booking records remain
+              <span className="rounded border border-stroke-subtle bg-surface-secondary px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-primary">
+                {deleteTarget.eventCode}
+              </span>
+              )? It will be removed from upcoming listings while existing booking records remain
               preserved.
             </p>
 
             {deleteError && <ErrorMessage message={deleteError} />}
 
-            <div className="flex justify-end gap-2 border-t border-stroke pt-4">
+            <div className="flex flex-col-reverse gap-2 border-t border-dashed border-stroke-dashed pt-4 sm:flex-row sm:justify-end">
               <Button
                 variant="secondary"
                 onClick={closeDeleteModal}
                 disabled={deleting}
+                className="w-full sm:w-auto"
               >
                 Cancel
               </Button>
@@ -445,6 +452,7 @@ export function AdminEventsPage() {
                 onClick={() => {
                   void handleConfirmDelete();
                 }}
+                className="w-full sm:w-auto"
               >
                 {deleting ? 'Deleting...' : 'Confirm Delete'}
               </Button>

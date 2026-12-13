@@ -16,27 +16,27 @@ export function Navbar() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+    `rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${
       isActive
-        ? 'border-accent-primary/30 bg-accent-primary/10 text-accent-primary'
-        : 'border-transparent text-ink-secondary hover:bg-elevated hover:text-ink-primary'
+        ? 'border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs'
+        : 'border-transparent text-ink-secondary hover:bg-footer hover:text-ink-primary'
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stroke bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-30 border-b border-stroke bg-canvas/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
           <Link
             to="/events"
-            className="flex items-center gap-3 rounded-lg text-ink-primary transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+            className="flex min-w-0 items-center gap-2.5 rounded-full text-ink-primary transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:gap-3"
           >
             <BrandMark size="sm" />
-            <span className="text-base font-bold tracking-tight sm:text-lg">
+            <span className="truncate font-heading text-base font-extrabold tracking-tight sm:text-lg">
               Event Ticket Booking
             </span>
           </Link>
 
-          <nav aria-label="Primary Navigation" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary Navigation" className="hidden items-center gap-1.5 md:flex">
             <NavLink to="/events" className={navLinkClass}>
               Events
             </NavLink>
@@ -51,15 +51,15 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 md:flex">
           {user && (
-            <div className="flex items-center gap-2 rounded-full border border-stroke bg-surface px-3 py-1.5">
-              <span className="text-xs font-semibold text-ink-primary">{user.name}</span>
+            <div className="flex items-center gap-2 rounded-full border border-stroke bg-surface px-3 py-1.5 shadow-brutal-xs">
+              <span className="max-w-[140px] truncate text-xs font-semibold text-ink-primary">
+                {user.name}
+              </span>
               <span
-                className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                  user.role === 'ADMIN'
-                    ? 'border-accent-primary/35 bg-accent-primary/15 text-accent-primary'
-                    : 'border-accent-secondary/35 bg-accent-secondary/15 text-accent-secondary'
+                className={`rounded border border-stroke px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-primary ${
+                  user.role === 'ADMIN' ? 'bg-accent-primary' : 'bg-accent-sky'
                 }`}
               >
                 {user.role}
@@ -76,15 +76,15 @@ export function Navbar() {
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-lg border border-stroke bg-surface p-2 text-ink-secondary transition-colors hover:border-accent-primary/50 hover:text-accent-primary md:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stroke bg-surface text-ink-primary shadow-brutal-xs transition-colors hover:bg-accent-primary md:hidden"
         >
-          <span className="text-sm font-semibold">{mobileMenuOpen ? '✕' : '☰'}</span>
+          <span className="text-sm font-bold">{mobileMenuOpen ? '✕' : '☰'}</span>
         </button>
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-stroke bg-surface px-4 py-3 md:hidden">
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
+        <div className="border-t border-stroke bg-surface px-4 py-4 md:hidden">
+          <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
             <NavLink
               to="/events"
               className={navLinkClass}
@@ -110,10 +110,12 @@ export function Navbar() {
             )}
           </nav>
           {user && (
-            <div className="mt-3 flex items-center justify-between border-t border-stroke pt-3">
-              <div>
-                <p className="text-sm font-medium text-ink-primary">{user.name}</p>
-                <p className="text-xs text-ink-secondary">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-stroke-dashed pt-4">
+              <div className="min-w-0">
+                <p className="truncate font-heading text-sm font-bold text-ink-primary">
+                  {user.name}
+                </p>
+                <p className="truncate text-xs text-ink-secondary">
                   {user.email} · {user.role}
                 </p>
               </div>

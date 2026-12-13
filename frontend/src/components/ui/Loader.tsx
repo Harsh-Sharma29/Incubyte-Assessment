@@ -14,9 +14,9 @@ export function Loader({ label = 'Loading...', fullScreen = false }: LoaderProps
     >
       <span
         aria-hidden="true"
-        className="h-9 w-9 animate-spin rounded-full border-[3px] border-stroke border-t-accent-primary"
+        className="h-10 w-10 animate-spin rounded-full border-[3px] border-stroke-subtle border-t-ink-primary"
       />
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-semibold text-ink-primary">{label}</p>
     </div>
   );
 }
@@ -26,22 +26,22 @@ export function SkeletonCardGrid({ count = 6 }: { count?: number }) {
     <div
       role="status"
       aria-label="Loading events"
-      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
     >
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="surface-card animate-pulse rounded-2xl p-5"
+          className="surface-card animate-pulse rounded-xl p-4 sm:p-5"
         >
           <div className="mb-3 flex items-center justify-between">
-            <div className="h-5 w-20 rounded-full bg-stroke" />
-            <div className="h-4 w-24 rounded bg-stroke" />
+            <div className="h-5 w-24 rounded border border-stroke-subtle bg-accent-butter/50" />
+            <div className="h-4 w-20 rounded bg-surface-secondary" />
           </div>
-          <div className="mb-2 h-6 w-3/4 rounded bg-stroke" />
-          <div className="mb-5 h-4 w-1/2 rounded bg-surface" />
-          <div className="space-y-3 border-t border-stroke pt-4">
-            <div className="h-4 w-2/3 rounded bg-surface" />
-            <div className="h-10 w-full rounded-lg bg-stroke" />
+          <div className="mb-2 h-6 w-3/4 rounded bg-surface-secondary" />
+          <div className="mb-5 h-4 w-1/2 rounded bg-surface-secondary" />
+          <div className="divider-dashed space-y-3 pt-4">
+            <div className="h-4 w-2/3 rounded bg-surface-secondary" />
+            <div className="h-10 w-full rounded-full bg-surface-secondary" />
           </div>
         </div>
       ))}

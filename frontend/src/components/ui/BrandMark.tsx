@@ -1,17 +1,17 @@
 export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const boxSize = size === 'sm' ? 'h-9 w-9 rounded-xl' : 'h-12 w-12 rounded-2xl';
+  const boxSize = size === 'sm' ? 'h-9 w-9 rounded-lg' : 'h-12 w-12 rounded-xl';
   const iconSize = size === 'sm' ? 'h-5 w-5' : 'h-6 w-6';
 
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex ${boxSize} items-center justify-center border border-accent-primary/35 bg-surface text-accent-primary shadow-cyan-sm`}
+      className={`inline-flex ${boxSize} items-center justify-center border border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs`}
     >
       <svg
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         className={iconSize}

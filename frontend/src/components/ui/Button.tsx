@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'danger' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -12,19 +12,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'btn-accent-gradient font-semibold focus-visible:ring-accent-primary',
+    'btn-primary-ink font-semibold focus-visible:ring-accent-strong',
   secondary:
-    'bg-surface text-ink-primary border border-stroke hover:border-accent-primary/50 hover:text-accent-primary focus-visible:ring-accent-primary disabled:opacity-45 disabled:hover:border-stroke disabled:hover:text-ink-primary',
+    'bg-surface text-ink-primary border border-stroke hover:bg-footer font-semibold focus-visible:ring-stroke disabled:opacity-45 disabled:hover:bg-surface',
+  accent:
+    'btn-accent-yellow font-semibold focus-visible:ring-stroke',
   danger:
-    'bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 hover:border-rose-400/50 focus-visible:ring-rose-400 disabled:opacity-45',
+    'bg-surface text-status-error border border-status-error hover:bg-status-error hover:text-ink-on-dark font-semibold focus-visible:ring-status-error disabled:opacity-45',
   ghost:
-    'bg-transparent text-ink-secondary hover:bg-elevated hover:text-ink-primary focus-visible:ring-accent-primary',
+    'bg-transparent text-ink-secondary hover:bg-footer hover:text-ink-primary focus-visible:ring-stroke',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-2.5 text-base',
+  sm: 'min-h-[36px] px-4 py-1.5 text-xs',
+  md: 'min-h-[42px] px-5 py-2.5 text-sm',
+  lg: 'min-h-[46px] px-7 py-3 text-sm sm:text-base',
 };
 
 export function Button({
@@ -41,7 +43,7 @@ export function Button({
     <button
       type={type}
       disabled={Boolean(disabled || isLoading)}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {isLoading && (

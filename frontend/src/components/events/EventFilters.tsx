@@ -106,10 +106,10 @@ export function EventFilters({
   return (
     <section
       aria-label="Event Search Filters"
-      className="surface-panel rounded-2xl p-5"
+      className="surface-panel rounded-2xl p-4 sm:p-5"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="font-heading text-xs font-bold uppercase tracking-wider text-ink-secondary">
           Search &amp; Filter Events
         </h2>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -122,10 +122,10 @@ export function EventFilters({
                 setValidationError(null);
                 onSearch({ ...activeFilters, category: quickCategory });
               }}
-              className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`min-h-[32px] rounded-full border px-3 py-1 text-xs font-bold transition-all ${
                 category.toLowerCase() === quickCategory.toLowerCase()
-                  ? 'border-accent-primary/40 bg-accent-primary/15 text-accent-primary'
-                  : 'border-stroke bg-elevated text-ink-secondary hover:border-accent-primary/45 hover:text-accent-primary'
+                  ? 'border-stroke bg-accent-primary text-ink-primary shadow-brutal-xs'
+                  : 'border-stroke bg-surface text-ink-secondary hover:bg-accent-butter hover:text-ink-primary'
               }`}
             >
               #{quickCategory}
@@ -135,10 +135,11 @@ export function EventFilters({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           <Input
             label="Search by name"
             type="text"
+            shape="pill"
             placeholder="e.g. AI Summit"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -146,6 +147,7 @@ export function EventFilters({
           <Input
             label="Venue"
             type="text"
+            shape="pill"
             placeholder="e.g. Delhi, Mumbai"
             value={venue}
             onChange={(e) => setVenue(e.target.value)}
@@ -153,14 +155,16 @@ export function EventFilters({
           <Input
             label="Category"
             type="text"
+            shape="pill"
             placeholder="e.g. Conference"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
             <Input
               label="Min price (INR)"
               type="text"
+              shape="pill"
               inputMode="decimal"
               placeholder="0"
               value={minPriceRupees}
@@ -169,6 +173,7 @@ export function EventFilters({
             <Input
               label="Max price (INR)"
               type="text"
+              shape="pill"
               inputMode="decimal"
               placeholder="5000"
               value={maxPriceRupees}
@@ -178,7 +183,7 @@ export function EventFilters({
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:max-w-md">
+          <div className="grid flex-1 grid-cols-1 gap-3.5 sm:grid-cols-2 lg:max-w-md">
             <Input
               label="Start date"
               type="date"
@@ -193,30 +198,39 @@ export function EventFilters({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="secondary" onClick={handleClear}>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleClear}
+              className="w-full sm:w-auto"
+            >
               Clear Filters
             </Button>
-            <Button type="submit" isLoading={loading}>
+            <Button
+              type="submit"
+              isLoading={loading}
+              className="w-full sm:w-auto"
+            >
               Apply Filters
             </Button>
           </div>
         </div>
 
         {validationError && (
-          <p role="alert" className="text-xs font-medium text-rose-400">
+          <p role="alert" className="text-xs font-semibold text-status-error">
             {validationError}
           </p>
         )}
       </form>
 
       {activeBadges.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stroke pt-3">
-          <span className="text-xs font-semibold text-ink-secondary">Active filters:</span>
+        <div className="divider-dashed mt-4 flex flex-wrap items-center gap-2 pt-3">
+          <span className="text-xs font-bold text-ink-secondary">Active filters:</span>
           {activeBadges.map((badge) => (
             <span
               key={badge}
-              className="rounded-full border border-accent-secondary/30 bg-accent-secondary/10 px-2.5 py-0.5 text-xs font-medium text-accent-secondary"
+              className="rounded border border-stroke bg-accent-primary px-2.5 py-0.5 text-xs font-semibold text-ink-primary"
             >
               {badge}
             </span>

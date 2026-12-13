@@ -80,17 +80,17 @@ export function LoginPage() {
       <div className="surface-card relative w-full max-w-md overflow-hidden rounded-2xl shadow-panel">
         <div
           aria-hidden="true"
-          className="h-1 w-full bg-gradient-to-r from-accent-primary via-accent-secondary to-accent-primary/40"
+          className="h-3 w-full border-b border-stroke bg-accent-primary"
         />
-        <div className="p-6 sm:p-8">
+        <div className="p-5 sm:p-8">
           <div className="mb-7 text-center">
             <div className="mb-4 flex justify-center">
               <BrandMark />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-primary">
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
               Event Ticket Booking System
             </h1>
-            <p className="mt-1.5 text-sm text-ink-secondary">
+            <p className="mt-2 text-sm text-ink-secondary">
               Sign in to discover upcoming events and book tickets
             </p>
           </div>
@@ -121,7 +121,7 @@ export function LoginPage() {
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="rounded px-2 py-1 text-xs font-medium text-accent-primary transition-colors hover:bg-elevated hover:text-accent-secondary focus:outline-none focus:ring-2 focus:ring-accent-primary"
+                  className="rounded-full border border-stroke-subtle bg-surface-secondary px-2.5 py-1 text-xs font-bold text-ink-primary transition-colors hover:border-stroke hover:bg-accent-primary focus:outline-none focus:ring-2 focus:ring-ink-primary"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -138,11 +138,11 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-6 border-t border-stroke pt-5 text-center text-sm text-ink-secondary">
+          <p className="mt-6 border-t border-dashed border-stroke-dashed pt-5 text-center text-sm text-ink-secondary">
             New to Event Ticket Booking?{' '}
             <Link
               to="/register"
-              className="font-semibold text-accent-primary transition-colors hover:text-accent-secondary"
+              className="font-bold text-ink-primary underline decoration-accent-primary decoration-2 underline-offset-4 transition-colors hover:text-ink-hover"
             >
               Create an account
             </Link>

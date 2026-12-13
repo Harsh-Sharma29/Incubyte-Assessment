@@ -68,17 +68,17 @@ export function EventsPage() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
               Upcoming Events
             </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
+            <p className="mt-1.5 text-sm text-ink-secondary">
               Discover live events and reserve seats with instant atomic confirmation.
             </p>
           </div>
           {!loading && !error && (
-            <p className="rounded-full border border-stroke bg-surface px-3 py-1 text-xs font-medium tabular-nums text-accent-primary self-start sm:self-auto">
+            <p className="self-start rounded-full border border-stroke bg-accent-primary px-3.5 py-1.5 text-xs font-bold tabular-nums text-ink-primary shadow-brutal-xs sm:self-auto">
               Showing {events.length} {events.length === 1 ? 'event' : 'events'}
             </p>
           )}
@@ -121,7 +121,7 @@ export function EventsPage() {
             }
           />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {events.map((eventItem) => (
               <EventCard
                 key={eventItem.id}

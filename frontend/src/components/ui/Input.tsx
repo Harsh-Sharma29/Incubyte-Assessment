@@ -5,21 +5,33 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   helperText?: string;
   rightAdornment?: ReactNode;
+  shape?: 'rounded' | 'pill';
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, helperText, rightAdornment, id, className = '', ...rest },
+  {
+    label,
+    error,
+    helperText,
+    rightAdornment,
+    shape = 'rounded',
+    id,
+    className = '',
+    ...rest
+  },
   ref,
 ) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
+  const shapeClasses =
+    shape === 'pill' ? 'rounded-full px-5 py-2.5' : 'rounded-xl px-3.5 py-2.5';
 
   return (
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-sm font-medium text-ink-primary/90"
+        className="mb-1.5 block text-sm font-semibold text-ink-primary"
       >
         {label}
       </label>
@@ -29,13 +41,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink-primary transition-colors placeholder:text-ink-secondary/50 focus:outline-none focus:ring-2 ${
+          className={`min-h-[44px] w-full border bg-surface text-base text-ink-primary transition-colors placeholder:text-ink-muted focus:outline-none focus:ring-2 sm:text-sm ${shapeClasses} ${
             rightAdornment ? 'pr-20' : ''
           } ${
             error
-              ? 'border-rose-500/70 focus:border-rose-400 focus:ring-rose-500/25'
-              : 'border-stroke focus:border-accent-primary focus:ring-accent-primary/20'
-          } disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+              ? 'border-status-error focus:border-status-error focus:ring-status-error/25'
+              : 'border-stroke focus:border-ink-primary focus:ring-accent-primary/65'
+          } disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:opacity-60 ${className}`}
           {...rest}
         />
         {rightAdornment && (
@@ -45,7 +57,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p id={errorId} className="mt-1.5 text-xs font-medium text-rose-400">
+        <p id={errorId} className="mt-1.5 text-xs font-semibold text-status-error">
           {error}
         </p>
       ) : helperText ? (

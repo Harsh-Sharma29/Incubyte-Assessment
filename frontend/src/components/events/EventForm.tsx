@@ -212,11 +212,16 @@ export function EventForm({
         />
       )}
 
-      <div className="flex justify-end gap-2 border-t border-stroke pt-4">
-        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
+      <div className="flex flex-col-reverse gap-2 border-t border-dashed border-stroke-dashed pt-4 sm:flex-row sm:justify-end">
+        <Button
+          variant="secondary"
+          onClick={onCancel}
+          disabled={submitting}
+          className="w-full sm:w-auto"
+        >
           Cancel
         </Button>
-        <Button type="submit" isLoading={submitting}>
+        <Button type="submit" isLoading={submitting} className="w-full sm:w-auto">
           {mode === 'create'
             ? submitting
               ? 'Creating...'
