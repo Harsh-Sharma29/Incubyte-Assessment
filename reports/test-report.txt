@@ -1,10 +1,10 @@
 ================================================================================
 EVENT TICKET BOOKING SYSTEM — FINAL VERIFICATION TEST REPORT
 ================================================================================
-Audit Execution Date: 2026-12-12 (Asia/Kolkata, UTC+05:30)
+Audit Execution Date: 2026-12-13 (Asia/Kolkata, UTC+05:30)
 Environment: Windows 11 / Node.js v22.14.0 / PostgreSQL 16 (Docker Compose)
 Test Database Target: event_booking_test (127.0.0.1:5433)
-Development Database: event_booking_dev (127.0.0.1:5432) — verified untouched (0 users, 0 events, 0 bookings)
+Development Database: event_booking_dev (127.0.0.1:5432) — isolated from Vitest suite (demo data seeded separately via `db:seed:demo`)
 
 --------------------------------------------------------------------------------
 1. BACKEND VERIFICATION COMMANDS & RESULTS
@@ -18,7 +18,7 @@ Results:
   - TypeScript Typecheck: PASSED (exit code 0)
   - TypeScript Build:     PASSED (exit code 0)
   - Automated Test Suite: 26 passed (26) test files | 137 passed (137) tests | 0 failed | 0 skipped
-  - Suite Start / Duration: 23:05:09 | 101.13s
+  - Suite Start / Duration: 21:25:19 | 103.63s
 
 Backend Test Files Breakdown (26 files, 137 tests):
   [Integration — Real PostgreSQL event_booking_test]
@@ -67,12 +67,12 @@ Commands Executed:
   - npm --prefix frontend run build     (`tsc --noEmit && vite build`)
 
 Results:
-  - Automated Test Suite: 14 passed (14) test files | 47 passed (47) tests | 0 failed | 0 skipped
-  - Suite Start / Duration: 23:01:57 | 54.14s
+  - Automated Test Suite: 14 passed (14) test files | 48 passed (48) tests | 0 failed | 0 skipped
+  - Suite Start / Duration: 21:25:08 | 50.64s
   - TypeScript Typecheck: PASSED (exit code 0)
-  - Production Build:     PASSED (exit code 0; dist/index.html 0.46 kB, CSS 23.37 kB, JS 218.08 kB)
+  - Production Build:     PASSED (exit code 0; dist/index.html 0.84 kB, CSS 27.38 kB, JS 228.03 kB)
 
-Frontend Test Files Breakdown (14 files, 47 tests):
+Frontend Test Files Breakdown (14 files, 48 tests):
   - src/App.test.tsx                                  (1 test)   PASSED
   - src/api/client.test.ts                            (4 tests)  PASSED
   - src/api/events.api.test.ts                        (2 tests)  PASSED
@@ -81,7 +81,7 @@ Frontend Test Files Breakdown (14 files, 47 tests):
   - src/routes/ProtectedRoute.test.tsx                (4 tests)  PASSED
   - src/pages/LoginPage.test.tsx                      (4 tests)  PASSED
   - src/pages/RegisterPage.test.tsx                   (4 tests)  PASSED
-  - src/components/events/EventFilters.test.tsx       (2 tests)  PASSED
+  - src/components/events/EventFilters.test.tsx       (3 tests)  PASSED
   - src/pages/EventsPage.test.tsx                     (4 tests)  PASSED
   - src/components/events/BookingModal.test.tsx       (4 tests)  PASSED
   - src/pages/MyBookingsPage.test.tsx                 (3 tests)  PASSED
@@ -111,5 +111,5 @@ Verified on 2026-12-11 after application code completion against running servers
 --------------------------------------------------------------------------------
 - Code coverage percentages were not generated because coverage tooling/thresholds are not configured in package scripts.
 - Frontend component/page tests mock the `api/` module layer (`vi.mock`) and run in jsdom rather than a real headless browser.
-- Automated Chrome DevTools browser capture could not attach (`DevToolsActivePort` ENOENT on the host), and Playwright is not installed in the workspace; therefore UI visual screenshot capture remains a manual task documented in `screenshots/README.md`.
+- All 8 genuine UI screenshots (`01-login.png` through `08-admin-events.png`) have been manually captured against the running local stack and committed under `screenshots/`.
 ================================================================================

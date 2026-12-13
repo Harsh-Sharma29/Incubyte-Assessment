@@ -49,7 +49,7 @@ Modular React SPA organized by layer:
 ├── frontend/           # React + TypeScript + Vite + Tailwind CSS SPA + RTL unit/component suites
 ├── prompts/            # Placeholders & export instructions for complete unedited ChatGPT & Antigravity logs
 ├── reports/            # Actual verification report (reports/test-report.txt)
-├── screenshots/        # Manual screenshot capture guide (screenshots/README.md)
+├── screenshots/        # Application UI screenshots (01–08) & capture guide (screenshots/README.md)
 ├── docker-compose.yml  # Isolated PostgreSQL dev (5432) and test (5433) services bound to 127.0.0.1
 ├── package.json        # Root workspace helper scripts
 └── README.md
@@ -132,6 +132,9 @@ Public registration (`POST /api/auth/register`) always creates a `USER` account.
 
 ```powershell
 npm --prefix backend run db:seed
+
+# Optional: populate 8 sample upcoming events and sample bookings in development
+npm --prefix backend run db:seed:demo
 ```
 
 ### 4. Frontend Setup
@@ -290,26 +293,31 @@ npm test
 
 ## Actual Test Report
 
-Verified on **2026-12-12** (full report archived in [`reports/test-report.txt`](./reports/test-report.txt)):
+Verified on **2026-12-13** after the Playful Neo-Brutalist theme, Category dropdown/`All` chip, and dev demo seed updates (full report archived in [`reports/test-report.txt`](./reports/test-report.txt)):
 
-- **Backend (`npm --prefix backend test`):** **137 tests passed** across **26 test files** (`0` failed, `0` skipped) against real PostgreSQL `event_booking_test`; `typecheck` and `build` exited `0`.
-- **Frontend (`npm --prefix frontend test`):** **47 tests passed** across **14 test files** (`0` failed, `0` skipped); `typecheck` and `vite build` exited `0`.
-- **Live Full-Stack E2E Integration:** Verified **10/10** live workflows on `2026-12-11` against running Express (`http://localhost:4000/api` + PostgreSQL `event_booking_test`) and Vite (`http://localhost:5173`).
-- **Development Database Integrity:** `event_booking_dev` verified untouched (`0` users, `0` events, `0` bookings).
+- **Backend (`npm --prefix backend test`):** **137 tests passed** across **26 test files** (`0` failed, `0` skipped, `103.63s`) against real PostgreSQL `event_booking_test`; `typecheck` and `build` exited `0`.
+- **Frontend (`npm --prefix frontend test`):** **48 tests passed** across **14 test files** (`0` failed, `0` skipped, `50.64s`) in jsdom; `typecheck` and `vite build` exited `0` (`dist/index.html` `0.84 kB`, CSS `27.38 kB`, JS `228.03 kB`).
+- **Live Full-Stack E2E Integration:** Verified **10/10** live API/SPA workflows against running Express (`http://localhost:4000/api` + PostgreSQL) and Vite (`http://localhost:5173`), plus manual verification during UI screenshot capture (`01`–`08`).
 
 ## Screenshots
 
-Automated browser screenshot capture could not run in this environment because Playwright is not installed and Chrome DevTools remote debugging (`DevToolsActivePort`) was unavailable on the host. No fabricated or placeholder screenshots are included.
+Captured directly from the running Playful Neo-Brutalist application (`http://localhost:5173` + Express/PostgreSQL dev backend):
 
-Manual capture instructions and startup steps are documented in [`screenshots/README.md`](./screenshots/README.md). Target relative files to populate before creating the submission bundle:
+### 1. Login & Registration
+![Login Page](./screenshots/01-login.png)
+![Register Page](./screenshots/02-register.png)
 
-- [`screenshots/01-login.png`](./screenshots/01-login.png) — Login page *(pending manual capture)*
-- [`screenshots/02-register.png`](./screenshots/02-register.png) — Registration page *(pending manual capture)*
-- [`screenshots/03-events-dashboard.png`](./screenshots/03-events-dashboard.png) — Upcoming Events dashboard *(pending manual capture)*
-- [`screenshots/04-event-search.png`](./screenshots/04-event-search.png) — Event search & combined filters *(pending manual capture)*
-- [`screenshots/05-booking.png`](./screenshots/05-booking.png) — Ticket booking dialog *(pending manual capture)*
-- [`screenshots/06-my-bookings.png`](./screenshots/06-my-bookings.png) — My Bookings & cancellation view *(pending manual capture)*
-- [`screenshots/07-mobile-responsive.png`](./screenshots/07-mobile-responsive.png) — Mobile responsive (`375px`) view *(pending manual capture)*
+### 2. Upcoming Events Dashboard & Search Filtering
+![Events Dashboard](./screenshots/03-events-dashboard.png)
+![Event Search Filters](./screenshots/04-event-search.png)
+
+### 3. Ticket Booking Modal & My Bookings History
+![Reserve Event Tickets Modal](./screenshots/05-booking.png)
+![My Bookings Page](./screenshots/06-my-bookings.png)
+
+### 4. Mobile Responsive (`375px`) & Admin Event Management Console
+![Mobile Responsive View](./screenshots/07-mobile-responsive.png)
+![Admin Event Management](./screenshots/08-admin-events.png)
 
 ## Technical Decisions and Challenges
 
@@ -350,7 +358,8 @@ To deploy into a production environment:
 - [x] **Milestone 4:** Transactional ticket booking, concurrency protection, booking history & owner-only cancellation
 - [x] **Milestone 5 (completed in Milestone 4 Cycle 2):** Booking history (`GET /api/bookings/me`) & cancellation (`POST /api/bookings/:id/cancel`)
 - [x] **Milestone 6:** Complete React + TypeScript + Tailwind frontend SPA, RTL tests & live API E2E verification
-- [ ] **Milestone 7 (Pending Manual Export & Captures):** Manual browser screenshots into `screenshots/` + complete unedited ChatGPT & Antigravity conversation exports into `prompts/chatgpt/` & `prompts/antigravity/`
+- [x] **Milestone 7 (Screenshots Complete):** 8 genuine UI screenshots captured and committed in `screenshots/`
+- [ ] **Final AI History Export (`prompts/`):** Export complete, unedited ChatGPT & Antigravity conversation histories into `prompts/chatgpt/` & `prompts/antigravity/`
 
 ## My AI Usage
 
@@ -368,5 +377,3 @@ I used AI tools as pair-programming assistants under strict human-reviewed Red �
   - Where automation had real environmental limits (unavailable Chrome DevTools for screenshots and inaccessible external ChatGPT logs), limitations were reported transparently rather than worked around with fake outputs.
 - **Remaining Manual Export Requirement (`prompts/`):**
   - Complete, unedited original conversation histories must be exported into [`prompts/chatgpt/`](./prompts/chatgpt/) and [`prompts/antigravity/`](./prompts/antigravity/) before final submission (see [`prompts/README.md`](./prompts/README.md)). Until those export files are added, the unedited conversation history requirement remains pending manual export.
-#   I n c u b y t e - A s s e s s m e n t  
- 

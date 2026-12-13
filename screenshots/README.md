@@ -1,8 +1,8 @@
-# Application Screenshots (Manual Capture Required)
+# Application Screenshots (Captured)
 
-Automated headless screenshot capture was unavailable in this environment (`playwright` is not installed and Chrome DevTools remote debugging `DevToolsActivePort` was not active on the host). No placeholder or synthetic screenshots are committed.
+All 8 genuine UI screenshots (`01-login.png` through `08-admin-events.png`) have been captured from the running local application (`http://localhost:5173`) and committed in this directory.
 
-Follow the steps below to launch the application locally in **Windows PowerShell** and capture genuine screenshots of the running UI into this directory.
+To regenerate or verify screenshots locally in **Windows PowerShell**, follow the startup steps below.
 
 ## Local Startup Commands (Windows PowerShell)
 
